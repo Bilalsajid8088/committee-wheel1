@@ -1,0 +1,3185 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>کمیٹی مینیجر | Committee Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0B1120;
+      --bg-glow: radial-gradient(circle at top right, rgba(16, 185, 129, 0.14), transparent 45%),
+                 radial-gradient(circle at bottom left, rgba(245, 158, 11, 0.10), transparent 45%);
+      --surface: #162033;
+      --surface-elevated: #1E293B;
+      --surface-alt: #0F172A;
+      --border: #2D3B52;
+
+      --emerald: #10B981;
+      --emerald-deep: #047857;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+
+      --amber: #F59E0B;
+      --amber-deep: #D97706;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+
+      --text: #F8FAFC;
+      --text-soft: #CBD5E1;
+      --muted: #94A3B8;
+
+      --danger: #F87171;
+      --danger-soft: rgba(239, 68, 68, 0.18);
+      --info: #60A5FA;
+      --info-soft: rgba(59, 130, 246, 0.18);
+      --whatsapp: #22C55E;
+
+      --shadow-card: 0 12px 30px rgba(2, 6, 23, 0.45);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'IBM Plex Sans Arabic', Tahoma, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.7;
+      min-height: 100vh;
+      padding-bottom: 92px;
+    }
+
+    html[lang="ur"] .font-nastaliq,
+    html[lang="ur"] .brand h1,
+    html[lang="ur"] .card-title-text,
+    html[lang="ur"] .member-name,
+    html[lang="ur"] .winner-name,
+    html[lang="ur"] .history-winner-name,
+    html[lang="ur"] .receipt-header h3 {
+      font-family: 'Noto Nastaliq Urdu', 'IBM Plex Sans Arabic', serif;
+      line-height: 2.25;
+      padding-top: 2px;
+      padding-bottom: 2px;
+    }
+
+    /* Login Gate */
+    .auth-gate {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(180deg, rgba(6, 78, 59, 0.45) 0%, var(--bg) 55%);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px 22px;
+      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.7);
+    }
+
+    .auth-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .auth-logo {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(245, 158, 11, 0.22));
+      border: 2px solid var(--amber);
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+    }
+
+    .auth-error {
+      background: var(--danger-soft);
+      color: #FCA5A5;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .auth-error.show { display: block; }
+
+    /* Header */
+    .topbar {
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(16, 185, 129, 0.25);
+      color: var(--text);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 6px 24px rgba(2, 6, 23, 0.55);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(245, 158, 11, 0.2));
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .brand small {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--emerald);
+      font-weight: 600;
+    }
+
+    .admin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(245, 158, 11, 0.2);
+      color: #FCD34D;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .user-chip {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      max-width: 210px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .committee-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .comm-chip {
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.78);
+      color: var(--text-soft);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .comm-chip.active {
+      background: var(--emerald);
+      color: #032219;
+      border-color: var(--emerald);
+      font-weight: 700;
+    }
+
+    .comm-chip.add-btn {
+      background: var(--amber);
+      color: #1E1300;
+      border-color: var(--amber);
+      font-weight: 700;
+    }
+
+    .desktop-nav {
+      display: none;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--text-soft);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-pill.active {
+      background: linear-gradient(135deg, var(--emerald), var(--emerald-deep));
+      color: #FFFFFF;
+      border-color: var(--emerald);
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    /* Stats Strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 768px) {
+      body { padding-bottom: 28px; }
+      .desktop-nav { display: flex; }
+      .mobile-nav { display: none !important; }
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .stat-card {
+      background: linear-gradient(160deg, var(--surface-elevated), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 15px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      inset-inline-start: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--emerald);
+    }
+
+    .stat-card.gold-accent::after {
+      background: var(--amber);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .stat-value.emerald { color: #34D399; }
+    .stat-value.gold { color: #FBBF24; }
+
+    /* Sections */
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn 0.22s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      margin: 0 0 14px 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid.two { grid-template-columns: 1fr 1fr; }
+      .form-grid.three { grid-template-columns: 1.4fr 1fr auto; align-items: end; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      font-family: 'IBM Plex Sans Arabic', Tahoma, Arial, sans-serif;
+      font-size: 0.96rem;
+      background: var(--surface-alt);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+      background: #0B1221;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      min-height: 44px;
+      border-radius: 14px;
+      border: none;
+      font-family: 'IBM Plex Sans Arabic', Tahoma, Arial, sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #032219;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #FBBF24, #F59E0B);
+      color: #1E1300;
+      font-size: 1.04rem;
+      padding: 14px 28px;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-outline {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-info {
+      background: var(--info-soft);
+      color: #93C5FD;
+      border: 1px solid rgba(96, 165, 250, 0.35);
+    }
+
+    .btn-warning {
+      background: rgba(245, 158, 11, 0.2);
+      color: #FCD34D;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .btn-whatsapp {
+      background: #16A34A;
+      color: #FFFFFF;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: #FCA5A5;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      min-height: 36px;
+      font-size: 0.82rem;
+      border-radius: 10px;
+    }
+
+    /* Spin Wheel Layout */
+    .wheel-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .wheel-layout { grid-template-columns: 1.12fr 0.88fr; }
+    }
+
+    .wheel-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .wheel-wrapper {
+      position: relative;
+      width: min(350px, 84vw);
+      height: min(350px, 84vw);
+      margin: 10px auto 20px;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 30px solid #F59E0B;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+      z-index: 10;
+    }
+
+    #wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 0 6px rgba(16, 185, 129, 0.28);
+      border: 5px solid #F8FAFC;
+    }
+
+    .winner-banner {
+      display: none;
+      width: 100%;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(16, 185, 129, 0.16));
+      border: 1.5px solid var(--amber);
+      border-radius: 18px;
+      padding: 16px;
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    .winner-banner.show { display: block; }
+
+    .winner-name {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #FDE68A;
+      margin: 4px 0;
+    }
+
+    .winners-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .winner-pill {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #FDE68A;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    /* Members List */
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--emerald);
+      color: #032219;
+      border-color: var(--emerald);
+      font-weight: 700;
+    }
+
+    .member-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .member-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .member-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .member-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .member-phone {
+      font-size: 0.84rem;
+      color: var(--muted);
+      direction: ltr;
+      unicode-bidi: embed;
+      display: inline-block;
+    }
+
+    .badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .badge-paid {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6EE7B7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .badge-unpaid {
+      background: rgba(245, 158, 11, 0.16);
+      color: #FCD34D;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .badge-won {
+      background: rgba(245, 158, 11, 0.22);
+      color: #FDE68A;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .badge-waiting {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7DD3FC;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .member-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .committee-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .committee-row.active {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 14px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      z-index: 60;
+    }
+
+    .mobile-nav button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 10px 4px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .mobile-nav button.active {
+      color: #34D399;
+      background: rgba(16, 185, 129, 0.14);
+      font-weight: 700;
+    }
+
+    /* Admin Dashboard */
+    .auth-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+      background: var(--surface-alt);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .auth-mode-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .auth-mode-btn.active {
+      background: var(--emerald);
+      color: #032219;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .activity-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .admin-note {
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      color: #BFDBFE;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 490px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .receipt-paper {
+      border: 2px dashed #059669;
+      border-radius: 16px;
+      padding: 18px;
+      background: #FFFDF7;
+      color: #0F172A;
+      margin-bottom: 16px;
+    }
+
+    .receipt-header {
+      text-align: center;
+      border-bottom: 1.5px solid #CBD5E1;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+
+    .receipt-header h3 {
+      margin: 0;
+      color: #064E3B;
+      font-size: 1.24rem;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px dotted #CBD5E1;
+      font-size: 0.94rem;
+      gap: 10px;
+      color: #334155;
+    }
+
+    .receipt-row strong { color: #0F172A; }
+    .receipt-row:last-child { border-bottom: none; }
+
+    .receipt-stamp {
+      margin-top: 12px;
+      text-align: center;
+      padding: 6px 14px;
+      border: 2px solid #047857;
+      background: #ECFDF5;
+      color: #047857;
+      border-radius: 10px;
+      font-weight: 800;
+      display: inline-block;
+    }
+
+    .preset-banner {
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #FDE68A;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 96px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10B981;
+      color: #032219;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    .toast.show { opacity: 1; }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #receiptModal, #receiptModal * { visibility: visible !important; }
+      #receiptModal {
+        position: absolute;
+        inset: 0;
+        background: #fff !important;
+        display: block !important;
+        padding: 0 !important;
+      }
+      .no-print { display: none !important; }
+      .modal-box {
+        box-shadow: none !important;
+        max-width: 100% !important;
+        border: none !important;
+        background: #fff !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login / Account Setup Screen -->
+  <div id="authGate" class="auth-gate" style="display: none;">
+    <div class="auth-card">
+      <div class="auth-top">
+        <span style="font-size: 0.82rem; color: var(--emerald); font-weight: 700;" data-i18n="secureAccessBadge">🔒 محفوظ رسائی</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleLanguage()" id="authLangBtn">🌐 English</button>
+      </div>
+      <div class="auth-logo">🎡</div>
+      <h2 id="authTitle" class="font-nastaliq" style="text-align: center; margin: 0 0 6px;">کمیٹی مینیجر</h2>
+      <p id="authSubtitle" style="text-align: center; color: var(--text-soft); font-size: 0.9rem; margin: 0 0 14px;">اپنی کمیٹیاں دیکھنے اور منظم کرنے کے لیے لاگ ان کریں</p>
+
+      <div class="auth-mode-tabs">
+        <button type="button" class="auth-mode-btn active" id="authModeLoginBtn" onclick="setAuthMode('login')" data-i18n="authModeLogin">لاگ ان</button>
+        <button type="button" class="auth-mode-btn" id="authModeRegBtn" onclick="setAuthMode('register')" data-i18n="authModeRegister">نیا اکاؤنٹ</button>
+      </div>
+
+      <div id="authError" class="auth-error"></div>
+
+      <form onsubmit="handleAuthSubmit(event)" class="form-grid">
+        <div id="authDisplayNameGroup" style="display: none;">
+          <label for="authDisplayName" data-i18n="displayNameLabel">پورا نام</label>
+          <input id="authDisplayName" type="text" placeholder="مثلاً: بلال ساجد" />
+        </div>
+        <div>
+          <label for="authUsername" data-i18n="usernameLabel">ای میل / سٹور لاگ ان</label>
+          <input id="authUsername" type="text" required autocomplete="username" dir="ltr" placeholder="name@example.com" />
+        </div>
+        <div>
+          <label for="authPassword" data-i18n="passwordLabel">پاس ورڈ / پن کوڈ</label>
+          <input id="authPassword" type="password" required minlength="4" autocomplete="current-password" placeholder="••••" />
+        </div>
+        <button type="submit" class="btn btn-primary" id="authSubmitBtn" style="width: 100%; margin-top: 4px;">🔓 لاگ ان کریں</button>
+      </form>
+      <p id="authHint" style="text-align: center; font-size: 0.78rem; color: var(--muted); margin: 14px 0 0;"></p>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="appShell" style="display: none;">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-row">
+          <div class="brand">
+            <div class="brand-badge">🎡</div>
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <h1 id="headerCommitteeName" class="font-nastaliq">کمیٹی مینیجر</h1>
+                <span id="headerAdminBadge" class="admin-badge" style="display: none;">👑 <span data-i18n="adminBadgeText">ایڈمن</span></span>
+                <span id="headerStoreBadge" class="admin-badge" style="display: none;"></span>
+              </div>
+              <small id="headerSubInfo">ماہانہ قسط: 6,000 روپے</small>
+            </div>
+          </div>
+
+          <nav class="desktop-nav" aria-label="Main Menu">
+            <button class="nav-pill active" data-tab="wheel" data-i18n="tabWheel">اسپن ویل</button>
+            <button class="nav-pill" data-tab="members" data-i18n="tabMembers">ممبرز</button>
+            <button class="nav-pill" data-tab="receipts" data-i18n="tabReceipts">رسیدیں</button>
+            <button class="nav-pill" data-tab="settings" data-i18n="tabSettings">سیٹنگز</button>
+            <button class="nav-pill" id="desktopAdminNav" data-tab="admin" style="display: none;" data-i18n="tabAdmin">ایڈمن</button>
+          </nav>
+
+          <div class="topbar-actions">
+            <span id="headerUserChip" class="user-chip" dir="ltr"></span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleLanguage()" id="topLangBtn">🌐 English</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="logout()" data-i18n="logoutBtn">🚪 لاگ آؤٹ</button>
+          </div>
+        </div>
+
+        <div class="committee-bar" id="committeeBar"></div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="statCommittees">کل کمیٹیاں</div>
+          <div class="stat-value emerald" id="statTotalCommittees">1</div>
+        </div>
+        <div class="stat-card gold-accent">
+          <div class="stat-label" data-i18n="statTotalMoneyAll">ٹوٹل پیسے (تمام کمیٹیاں)</div>
+          <div class="stat-value gold" id="statTotalMoneyAll">0 روپے</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="statActiveCollected">اس ماہ جمع شدہ</div>
+          <div class="stat-value" id="statCollected">0 روپے (0/0)</div>
+        </div>
+        <div class="stat-card gold-accent">
+          <div class="stat-label" data-i18n="statRemainingWheel">ویل پر باقی</div>
+          <div class="stat-value gold" id="statRemainingWheel">0/0</div>
+        </div>
+      </section>
+
+      <!-- Spin Wheel Tab -->
+      <section id="tab-wheel" class="section active">
+        <div class="wheel-layout">
+          <div class="card wheel-stage">
+            <div class="card-title" style="width: 100%;">
+              <span class="card-title-text" data-i18n="wheelTitle">🎯 کمیٹی اسپن ویل</span>
+              <span id="wheelPoolBadge" class="badge badge-waiting">0</span>
+            </div>
+
+            <div class="wheel-wrapper">
+              <div class="wheel-pointer"></div>
+              <canvas id="wheelCanvas" width="700" height="700"></canvas>
+            </div>
+
+            <button id="spinBtn" class="btn btn-gold" onclick="spinWheel()" data-i18n="spinBtn">
+              🎡 ویل گھمائیں (ڈرا کریں)
+            </button>
+
+            <div id="winnerBanner" class="winner-banner">
+              <div style="font-size: 0.92rem; color: #FCD34D; font-weight: 700;" data-i18n="winnerCongrats">🎉 مبارک ہو! اس بار کی کمیٹی نکلی ہے:</div>
+              <div class="winner-name" id="winnerNameText">---</div>
+              <div style="font-size: 0.86rem; color: var(--text-soft);" id="winnerMetaText"></div>
+            </div>
+          </div>
+
+          <div>
+            <!-- Dedicated Winners List Card -->
+            <div class="card">
+              <div class="card-title">
+                <span class="card-title-text" data-i18n="winnersCardTitle">🏆 کس کس کی کمیٹی نکل چکی ہے</span>
+                <span id="winnersCountBadge" class="badge badge-won">0/0</span>
+              </div>
+              <div id="winnersListSummary"></div>
+            </div>
+
+            <!-- Draw History Card -->
+            <div class="card">
+              <div class="card-title">
+                <span class="card-title-text" data-i18n="drawHistoryTitle">📜 پچھلے ڈراز کی ہسٹری</span>
+                <span id="historyCountBadge" class="badge badge-won">0</span>
+              </div>
+              <div id="drawHistoryList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Members Tab -->
+      <section id="tab-members" class="section">
+        <div class="card">
+          <h2 class="card-title"><span class="card-title-text" data-i18n="addMemberTitle">➕ نیا ممبر شامل کریں</span></h2>
+          <form onsubmit="addMember(event)" class="form-grid three">
+            <div>
+              <label for="memberNameInput" data-i18n="memberNameLabel">ممبر کا نام *</label>
+              <input id="memberNameInput" type="text" required />
+            </div>
+            <div>
+              <label for="memberPhoneInput" data-i18n="memberPhoneLabel">فون نمبر (اختیاری - واٹس ایپ کے لیے)</label>
+              <input id="memberPhoneInput" type="tel" placeholder="03001234567" dir="ltr" />
+            </div>
+            <button type="submit" class="btn btn-primary" data-i18n="addMemberBtn">شامل کریں</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span class="card-title-text" data-i18n="membersListTitle">👥 ممبرز کی فہرست</span>
+            <button class="btn btn-outline btn-sm" onclick="startNewMonthCycle()" data-i18n="newCycleBtn">🔄 نیا مہینہ شروع کریں</button>
+          </div>
+
+          <div class="filter-row">
+            <button class="chip active" data-filter="all" onclick="setMemberFilter('all', this)" data-i18n="filterAll">سب</button>
+            <button class="chip" data-filter="unpaid" onclick="setMemberFilter('unpaid', this)" data-i18n="filterUnpaid">قسط باقی</button>
+            <button class="chip" data-filter="paid" onclick="setMemberFilter('paid', this)" data-i18n="filterPaid">جمع ہو گئی</button>
+            <button class="chip" data-filter="not_won" onclick="setMemberFilter('not_won', this)" data-i18n="filterNotWon">کمیٹی باقی</button>
+          </div>
+
+          <div id="membersContainer" class="member-list"></div>
+        </div>
+      </section>
+
+      <!-- Receipts Tab -->
+      <section id="tab-receipts" class="section">
+        <div class="card">
+          <div class="card-title">
+            <span class="card-title-text" data-i18n="receiptsTitle">🧾 ادائیگی کی رسیدیں</span>
+            <span id="receiptsCountBadge" class="badge badge-paid">0</span>
+          </div>
+          <div class="filter-row" id="receiptScopeRow" style="display: none;">
+            <button class="chip active" id="rcpScopeActive" onclick="setReceiptScope(false)">Active</button>
+            <button class="chip" id="rcpScopeAll" onclick="setReceiptScope(true)" data-i18n="allCommittees">تمام کمیٹیاں</button>
+          </div>
+          <div id="receiptsList"></div>
+        </div>
+      </section>
+
+      <!-- Settings Tab -->
+      <section id="tab-settings" class="section">
+        <!-- Language Card -->
+        <div class="card">
+          <h2 class="card-title"><span class="card-title-text" data-i18n="languageTitle">🌐 زبان منتخب کریں / Language</span></h2>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-outline" id="btnLangUr" onclick="setLanguage('ur')" style="flex: 1;">اردو (RTL)</button>
+            <button type="button" class="btn btn-outline" id="btnLangEn" onclick="setLanguage('en')" style="flex: 1;">English (LTR)</button>
+          </div>
+        </div>
+
+        <!-- Committees Management Card -->
+        <div class="card">
+          <div class="card-title">
+            <span class="card-title-text" data-i18n="allCommitteesTitle">📋 تمام کمیٹیاں</span>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openNewCommitteeModal()" data-i18n="addCommitteeBtn">➕ نئی کمیٹی</button>
+          </div>
+          <div id="committeesSettingsList"></div>
+        </div>
+
+        <!-- Active Committee Settings Card -->
+        <div class="card">
+          <h2 class="card-title"><span class="card-title-text" data-i18n="settingsTitle">⚙️ موجودہ کمیٹی سیٹنگز</span></h2>
+
+          <div id="legacyAmountNotice" class="preset-banner" style="display: none;">
+            <span data-i18n="legacyBannerText">💡 پرانا ڈیفالٹ 10,000 محفوظ ہے — 6,000 پر تبدیل کریں:</span>
+            <button type="button" class="btn btn-warning btn-sm" onclick="applyDefault6000()" data-i18n="apply6000Short">6,000 سیٹ کریں</button>
+          </div>
+
+          <form onsubmit="saveSettings(event)" class="form-grid two">
+            <div>
+              <label for="settingName" data-i18n="committeeNameLabel">کمیٹی کا نام</label>
+              <input id="settingName" type="text" required />
+            </div>
+            <div>
+              <label for="settingAmount" data-i18n="monthlyAmountLabel">ماہانہ قسط کی رقم</label>
+              <input id="settingAmount" type="number" min="1" step="1" required />
+            </div>
+            <div>
+              <label for="settingCycle" data-i18n="cycleLabel">موجودہ مہینہ / قسط</label>
+              <input id="settingCycle" type="text" />
+            </div>
+            <div>
+              <label for="settingCurrency" data-i18n="currencyLabel">کرنسی</label>
+              <input id="settingCurrency" type="text" />
+            </div>
+            <div style="grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="submit" class="btn btn-primary" data-i18n="saveSettingsBtn">💾 سیٹنگز محفوظ کریں</button>
+              <button type="button" class="btn btn-warning" onclick="applyDefault6000()" data-i18n="applyDefault6000Btn">⚡ ڈیفالٹ قسط 6,000 کریں</button>
+              <button type="button" class="btn btn-outline" onclick="exportBackup()" data-i18n="exportBackupBtn">⬇️ بیک اپ ڈاؤن لوڈ (JSON)</button>
+              <label class="btn btn-outline" style="margin: 0; cursor: pointer;">
+                <span data-i18n="importBackupBtn">⬆️ بیک اپ بحال کریں</span>
+                <input type="file" accept=".json" onchange="importBackup(event)" style="display: none;" />
+              </label>
+              <button type="button" class="btn btn-danger" onclick="resetAllData()" data-i18n="resetAllBtn">🗑️ مکمل ڈیٹا ری سیٹ</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Account Security Card -->
+        <div class="card">
+          <h2 class="card-title"><span class="card-title-text" data-i18n="accountTitle">🔐 اکاؤنٹ اور پاس ورڈ</span></h2>
+          <form onsubmit="changePassword(event)" class="form-grid two">
+            <div>
+              <label for="newAuthUsername" data-i18n="usernameLabel">ای میل / سٹور لاگ ان</label>
+              <input id="newAuthUsername" type="text" required dir="ltr" />
+            </div>
+            <div>
+              <label for="newAuthPassword" data-i18n="newPasswordLabel">نیا پاس ورڈ / پن</label>
+              <input id="newAuthPassword" type="password" minlength="4" required placeholder="••••" />
+            </div>
+            <div style="grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="submit" class="btn btn-info" data-i18n="updateCredentialsBtn">🔑 لاگ ان تفصیلات اپڈیٹ کریں</button>
+              <button type="button" class="btn btn-danger" onclick="logout()" data-i18n="logoutBtn">🚪 لاگ آؤٹ</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Admin Dashboard Tab -->
+      <section id="tab-admin" class="section">
+        <div class="card">
+          <div class="card-title">
+            <span class="card-title-text" data-i18n="adminPanelTitle">👑 ایڈمن اور سٹور پینل منیجر</span>
+            <span class="badge badge-won" dir="ltr">drbilalsajidbhutta@gmail.com</span>
+          </div>
+          <div class="admin-note" data-i18n="adminSyncNote">
+            یہاں سے آپ نئے سٹور اکاؤنٹس (Store Panels) بنا کر آگے دے سکتے ہیں، اور ہر سٹور/صارف کا لاگ ان، کمیٹیاں، ممبرز اور لائیو سرگرمیاں دیکھ سکتے ہیں۔ مختلف فونز پر کلاؤڈ ٹریکنگ کے لیے اینڈرائیڈ ایپ یا کلاؤڈ ایپ لنک استعمال کریں۔
+          </div>
+
+          <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 16px;">
+            <div class="stat-card gold-accent">
+              <div class="stat-label" data-i18n="adminStoresCount">کل سٹورز</div>
+              <div class="stat-value gold" id="adminStatStores">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label" data-i18n="adminUsersCount">صارفین</div>
+              <div class="stat-value emerald" id="adminStatUsers">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label" data-i18n="adminEventsCount">سرگرمیاں</div>
+              <div class="stat-value" id="adminStatEvents">0</div>
+            </div>
+          </div>
+
+          <div class="filter-row" id="adminSubTabRow">
+            <button type="button" class="chip active" id="adminSubStoresBtn" onclick="setAdminSubTab('stores')" data-i18n="adminStoresTab">🏪 سٹور اکاؤنٹس</button>
+            <button type="button" class="chip" id="adminSubUsersBtn" onclick="setAdminSubTab('users')" data-i18n="adminUsersTab">👥 صارفین اور ڈیٹا</button>
+            <button type="button" class="chip" id="adminSubActivityBtn" onclick="setAdminSubTab('activity')" data-i18n="adminActivityTab">📋 لائیو سرگرمیاں</button>
+          </div>
+
+          <div id="adminStoresSection">
+            <button type="button" class="btn btn-primary" style="width: 100%; margin-bottom: 14px;" onclick="openCreateStoreModal()" data-i18n="createStoreBtn">
+              ➕ نیا سٹور اکاؤنٹ بنائیں
+            </button>
+            <div id="adminStoresList"></div>
+          </div>
+
+          <div id="adminUsersSection" style="display: none;">
+            <div id="adminUserInspector" style="display: none; margin-bottom: 16px;"></div>
+            <div id="adminUsersList"></div>
+          </div>
+
+          <div id="adminActivitySection" style="display: none;">
+            <div id="adminActivityList"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="mobile-nav" aria-label="Mobile Navigation">
+      <button class="active" data-tab="wheel"><span>🎡</span><span data-i18n="tabWheel">اسپن ویل</span></button>
+      <button data-tab="members"><span>👥</span><span data-i18n="tabMembers">ممبرز</span></button>
+      <button data-tab="receipts"><span>🧾</span><span data-i18n="tabReceipts">رسیدیں</span></button>
+      <button data-tab="settings"><span>⚙️</span><span data-i18n="tabSettings">سیٹنگز</span></button>
+      <button id="mobileAdminNav" data-tab="admin" style="display: none;"><span>👑</span><span data-i18n="tabAdmin">ایڈمن</span></button>
+    </nav>
+  </div>
+
+  <!-- Create Store Account Modal (Admin) -->
+  <div id="createStoreModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('createStoreModal')">
+    <div class="modal-box">
+      <div class="card-title">
+        <span class="card-title-text" data-i18n="createStoreTitle">🏪 نیا سٹور پینل / اکاؤنٹ بنائیں</span>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('createStoreModal')">✕</button>
+      </div>
+      <form onsubmit="createStoreAccount(event)" class="form-grid">
+        <div>
+          <label for="newStoreName" data-i18n="storeNameLabel">سٹور کا نام *</label>
+          <input id="newStoreName" type="text" required placeholder="مثلاً: المدینہ سٹور" />
+        </div>
+        <div>
+          <label for="newStoreOwnerName" data-i18n="ownerNameLabel">مالک کا نام</label>
+          <input id="newStoreOwnerName" type="text" placeholder="مثلاً: احمد علی" />
+        </div>
+        <div>
+          <label for="newStoreEmail" data-i18n="usernameLabel">لاگ ان ای میل / صارف نام *</label>
+          <input id="newStoreEmail" type="text" required dir="ltr" placeholder="store1@gmail.com" />
+        </div>
+        <div>
+          <label for="newStorePassword" data-i18n="passwordLabel">پاس ورڈ / پن کوڈ *</label>
+          <input id="newStorePassword" type="text" required minlength="4" dir="ltr" placeholder="1234" />
+        </div>
+        <div>
+          <label for="newStorePhone" data-i18n="memberPhoneLabel">فون نمبر (اختیاری - واٹس ایپ کے لیے)</label>
+          <input id="newStorePhone" type="tel" dir="ltr" placeholder="03001234567" />
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 4px;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;" data-i18n="createStoreBtn">➕ سٹور اکاؤنٹ بنائیں</button>
+          <button type="button" class="btn btn-outline" onclick="closeModal('createStoreModal')" data-i18n="cancelBtn">منسوخ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- New Committee Modal -->
+  <div id="newCommitteeModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('newCommitteeModal')">
+    <div class="modal-box">
+      <div class="card-title">
+        <span class="card-title-text" data-i18n="newCommitteeTitle">➕ نئی کمیٹی شامل کریں</span>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('newCommitteeModal')">✕</button>
+      </div>
+      <form onsubmit="createNewCommittee(event)" class="form-grid">
+        <div>
+          <label for="newCommName" data-i18n="committeeNameLabel">کمیٹی کا نام</label>
+          <input id="newCommName" type="text" required />
+        </div>
+        <div>
+          <label for="newCommAmount" data-i18n="monthlyAmountLabel">ماہانہ قسط</label>
+          <input id="newCommAmount" type="number" min="1" value="6000" required />
+        </div>
+        <div>
+          <label for="newCommCycle" data-i18n="cycleLabel">مہینہ / قسط</label>
+          <input id="newCommCycle" type="text" />
+        </div>
+        <div>
+          <label for="newCommCurrency" data-i18n="currencyLabel">کرنسی</label>
+          <input id="newCommCurrency" type="text" />
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 4px;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;" data-i18n="createCommitteeBtn">کمیٹی بنائیں</button>
+          <button type="button" class="btn btn-outline" onclick="closeModal('newCommitteeModal')" data-i18n="cancelBtn">منسوخ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Member Modal -->
+  <div id="editMemberModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('editMemberModal')">
+    <div class="modal-box">
+      <div class="card-title">
+        <span class="card-title-text" data-i18n="editMemberTitle">✏️ ممبر کی تفصیلات ایڈٹ کریں</span>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('editMemberModal')">✕</button>
+      </div>
+      <form onsubmit="saveEditedMember(event)" class="form-grid">
+        <input type="hidden" id="editMemberId" />
+        <div>
+          <label for="editMemberName" data-i18n="memberNameLabel">ممبر کا نام *</label>
+          <input id="editMemberName" type="text" required />
+        </div>
+        <div>
+          <label for="editMemberPhone" data-i18n="memberPhoneLabel">فون نمبر</label>
+          <input id="editMemberPhone" type="tel" dir="ltr" placeholder="03001234567" />
+        </div>
+        <div>
+          <label for="editMemberWon" data-i18n="committeeStatusLabel">کمیٹی اسٹیٹس</label>
+          <select id="editMemberWon">
+            <option value="false" data-i18n="statusWaitingOpt">باقی / ویل میں شامل</option>
+            <option value="true" data-i18n="statusWonOpt">نکل چکی / ویل سے باہر</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 6px;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;" data-i18n="saveBtn">💾 محفوظ کریں</button>
+          <button type="button" class="btn btn-outline" onclick="closeModal('editMemberModal')" data-i18n="cancelBtn">منسوخ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reminder Modal -->
+  <div id="reminderModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('reminderModal')">
+    <div class="modal-box">
+      <div class="card-title">
+        <span class="card-title-text" data-i18n="reminderModalTitle">💬 جمع کروانے کا یاد دہانی میسج</span>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('reminderModal')">✕</button>
+      </div>
+      <textarea id="reminderText" rows="5" style="margin-bottom: 14px;"></textarea>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button class="btn btn-primary" style="flex: 1;" onclick="copyReminder()" data-i18n="copyMsgBtn">📋 میسج کاپی کریں</button>
+        <a id="reminderWhatsappLink" class="btn btn-whatsapp" style="flex: 1;" target="_blank" rel="noopener" data-i18n="sendWaBtn">📱 واٹس ایپ پر بھیجیں</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receipt Modal -->
+  <div id="receiptModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('receiptModal')">
+    <div class="modal-box">
+      <div class="card-title no-print">
+        <span class="card-title-text" data-i18n="receiptModalTitle">🧾 ادائیگی کی رسید</span>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('receiptModal')">✕</button>
+      </div>
+      <div class="receipt-paper" id="receiptPaper">
+        <div class="receipt-header">
+          <h3 id="rcpCommittee">Committee</h3>
+          <small style="color: #475569;" data-i18n="officialReceiptSub">باضابطہ ادائیگی کی رسید</small>
+        </div>
+        <div class="receipt-row"><span data-i18n="rcpNoLabel">رسید نمبر:</span><strong id="rcpNumber" dir="ltr"></strong></div>
+        <div class="receipt-row"><span data-i18n="rcpDateLabel">تاریخ:</span><strong id="rcpDate"></strong></div>
+        <div class="receipt-row"><span data-i18n="rcpMemberLabel">ممبر کا نام:</span><strong id="rcpMember" class="font-nastaliq"></strong></div>
+        <div class="receipt-row"><span data-i18n="rcpCycleLabel">مہینہ / قسط:</span><strong id="rcpCycle"></strong></div>
+        <div class="receipt-row"><span data-i18n="rcpAmountLabel">وصول شدہ رقم:</span><strong id="rcpAmount" style="color: #047857; font-size: 1.08rem;"></strong></div>
+        <div class="receipt-row"><span data-i18n="rcpStatusLabel">اسٹیٹس:</span><strong id="rcpStatus" style="color: #047857;">جمع ہو گئی</strong></div>
+        <div style="text-align: center;">
+          <span class="receipt-stamp" data-i18n="rcpStamp">✓ جمع ہو گئی (ادا شدہ)</span>
+        </div>
+      </div>
+      <div class="no-print" style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn btn-primary" style="flex: 1;" onclick="window.print()" data-i18n="printPdfBtn">🖨️ پرنٹ / PDF</button>
+        <button class="btn btn-outline" style="flex: 1;" onclick="copyReceiptText()" data-i18n="copyTextBtn">📋 ٹیکسٹ کاپی</button>
+        <button class="btn btn-whatsapp" style="flex: 1;" onclick="shareReceiptWhatsApp()" data-i18n="shareWaBtn">📤 شیئر / واٹس ایپ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_V3 = 'committee_manager_ur_v3';
+    const STORAGE_KEY = 'committee_manager_ur_v2';
+    const LEGACY_KEY = 'committee_manager_ur_v1';
+    const AUTH_KEY = 'committee_auth_v1';
+    const SESSION_USER_KEY = 'committee_session_user_id';
+    const ADMIN_EMAIL = 'drbilalsajidbhutta@gmail.com';
+
+    const WHEEL_COLORS = [
+      '#059669', '#D97706', '#0284C7', '#7C3AED',
+      '#DB2777', '#0D9488', '#DC2626', '#4F46E5',
+      '#EA580C', '#16A34A'
+    ];
+
+    const I18N = {
+      ur: {
+        langToggle: '🌐 English',
+        secureAccessBadge: '🔒 محفوظ رسائی',
+        authModeLogin: 'لاگ ان',
+        authModeRegister: 'نیا اکاؤنٹ',
+        displayNameLabel: 'پورا نام',
+        createAccountTitle: 'نیا اکاؤنٹ بنائیں',
+        createAccountSub: 'اپنی کمیٹیاں محفوظ رکھنے کے لیے ای میل اور پاس ورڈ سیٹ کریں',
+        loginTitle: 'کمیٹی مینیجر لاگ ان',
+        loginSub: 'اپنی کمیٹیاں دیکھنے اور منظم کرنے کے لیے لاگ ان کریں',
+        createAccountBtn: '✅ اکاؤنٹ بنائیں اور داخل ہوں',
+        loginBtn: '🔓 لاگ ان کریں',
+        authHintNew: 'ایڈمن پینل کے لیے drbilalsajidbhutta@gmail.com سے اکاؤنٹ بنائیں یا لاگ ان کریں۔',
+        authHintExisting: 'ہر سٹور اور صارف کا لاگ ان و سرگرمیاں ایڈمن پینل میں محفوظ رہتی ہیں۔',
+        wrongCreds: 'ای میل/صارف نام یا پاس ورڈ غلط ہے۔ دوبارہ کوشش کریں۔',
+        storeSuspendedErr: 'یہ سٹور اکاؤنٹ ایڈمن کی جانب سے معطل کر دیا گیا ہے۔',
+        accountExistsErr: 'یہ ای میل / صارف نام پہلے سے موجود ہے۔',
+        usernameLabel: 'ای میل / سٹور لاگ ان',
+        passwordLabel: 'پاس ورڈ / پن کوڈ',
+        newPasswordLabel: 'نیا پاس ورڈ / پن',
+        logoutBtn: '🚪 لاگ آؤٹ',
+        tabWheel: 'اسپن ویل',
+        tabMembers: 'ممبرز',
+        tabReceipts: 'رسیدیں',
+        tabSettings: 'سیٹنگز',
+        tabAdmin: 'ایڈمن',
+        adminBadgeText: 'ایڈمن',
+        adminPanelTitle: '👑 ایڈمن اور سٹور پینل منیجر',
+        adminSyncNote: 'یہاں سے آپ نئے سٹور اکاؤنٹس (Store Panels) بنا کر آگے دے سکتے ہیں، اور ہر سٹور/صارف کا لاگ ان، کمیٹیاں، ممبرز اور لائیو سرگرمیاں دیکھ سکتے ہیں۔ مختلف فونز پر کلاؤڈ ٹریکنگ کے لیے اینڈرائیڈ ایپ یا کلاؤڈ ایپ لنک استعمال کریں۔',
+        adminStoresCount: 'کل سٹورز',
+        adminUsersCount: 'صارفین',
+        adminEventsCount: 'سرگرمیاں',
+        adminStoresTab: '🏪 سٹور اکاؤنٹس',
+        adminUsersTab: '👥 صارفین اور ڈیٹا',
+        adminActivityTab: '📋 لائیو سرگرمیاں',
+        createStoreBtn: '➕ نیا سٹور اکاؤنٹ بنائیں',
+        createStoreTitle: '🏪 نیا سٹور پینل / اکاؤنٹ بنائیں',
+        storeNameLabel: 'سٹور کا نام *',
+        ownerNameLabel: 'مالک کا نام',
+        storeStatusActive: 'فعال',
+        storeStatusSuspended: 'معطل',
+        suspendStoreBtn: 'معطل کریں',
+        activateStoreBtn: 'فعال کریں',
+        shareStoreBtn: '📤 تفصیلات شیئر کریں',
+        adminNoStores: 'ابھی کوئی سٹور اکاؤنٹ نہیں بنایا گیا۔ اوپر بٹن سے نیا سٹور بنائیں۔',
+        adminNoUsers: 'ابھی کوئی صارف موجود نہیں۔',
+        adminNoActivity: 'ابھی تک کوئی سرگرمی ریکارڈ نہیں ہوئی۔',
+        adminBackToUsers: '← فہرست پر واپس جائیں',
+        adminLastLogin: 'آخری لاگ ان:',
+        adminInspectBtn: 'دیکھیں',
+        adminUserActivityTitle: 'صارف کی سرگرمیاں',
+        statCommittees: 'کل کمیٹیاں',
+        statTotalMoneyAll: 'ٹوٹل پیسے (تمام کمیٹیاں)',
+        statActiveCollected: 'اس ماہ جمع شدہ',
+        statRemainingWheel: 'ویل پر باقی',
+        wheelTitle: '🎯 کمیٹی اسپن ویل',
+        spinBtn: '🎡 ویل گھمائیں (ڈرا کریں)',
+        winnerCongrats: '🎉 مبارک ہو! اس بار کی کمیٹی نکلی ہے:',
+        winnersCardTitle: '🏆 کس کس کی کمیٹی نکل چکی ہے',
+        winnersEmpty: 'ابھی تک کسی ممبر کی کمیٹی نہیں نکلی۔',
+        drawHistoryTitle: '📜 پچھلے ڈراز کی ہسٹری',
+        drawsEmpty: 'ابھی تک کوئی ڈرا نہیں ہوا۔ پہلے ممبرز شامل کریں پھر ویل گھمائیں!',
+        addMemberTitle: '➕ نیا ممبر شامل کریں',
+        memberNameLabel: 'ممبر کا نام *',
+        memberNamePh: 'مثلاً: احمد علی',
+        memberPhoneLabel: 'فون نمبر (اختیاری - واٹس ایپ کے لیے)',
+        addMemberBtn: 'شامل کریں',
+        membersListTitle: '👥 ممبرز کی فہرست',
+        newCycleBtn: '🔄 نیا مہینہ شروع کریں',
+        filterAll: 'سب',
+        filterUnpaid: 'قسط باقی',
+        filterPaid: 'جمع ہو گئی',
+        filterNotWon: 'کمیٹی باقی',
+        membersEmpty: 'اس فہرست میں کوئی ممبر موجود نہیں۔',
+        receiptsTitle: '🧾 ادائیگی کی رسیدیں',
+        receiptsEmpty: 'ابھی کوئی رسید موجود نہیں۔ ممبرز ٹیب میں کسی ممبر کی قسط "جمع ہو گئی" مارک کریں۔',
+        allCommittees: 'تمام کمیٹیاں',
+        languageTitle: '🌐 زبان منتخب کریں / Language',
+        allCommitteesTitle: '📋 تمام کمیٹیاں',
+        addCommitteeBtn: '➕ نئی کمیٹی',
+        newCommitteeTitle: '➕ نئی کمیٹی شامل کریں',
+        createCommitteeBtn: 'کمیٹی بنائیں',
+        settingsTitle: '⚙️ موجودہ کمیٹی سیٹنگز',
+        legacyBannerText: '💡 پرانا ڈیفالٹ 10,000 محفوظ ہے — 6,000 پر تبدیل کریں:',
+        apply6000Short: '6,000 سیٹ کریں',
+        committeeNameLabel: 'کمیٹی کا نام',
+        monthlyAmountLabel: 'ماہانہ قسط کی رقم',
+        cycleLabel: 'موجودہ مہینہ / قسط',
+        currencyLabel: 'کرنسی',
+        saveSettingsBtn: '💾 سیٹنگز محفوظ کریں',
+        applyDefault6000Btn: '⚡ ڈیفالٹ قسط 6,000 کریں',
+        exportBackupBtn: '⬇️ بیک اپ ڈاؤن لوڈ (JSON)',
+        importBackupBtn: '⬆️ بیک اپ بحال کریں',
+        resetAllBtn: '🗑️ مکمل ڈیٹا ری سیٹ',
+        accountTitle: '🔐 اکاؤنٹ اور پاس ورڈ',
+        updateCredentialsBtn: '🔑 لاگ ان تفصیلات اپڈیٹ کریں',
+        editMemberTitle: '✏️ ممبر کی تفصیلات ایڈٹ کریں',
+        committeeStatusLabel: 'کمیٹی اسٹیٹس',
+        statusWaitingOpt: 'باقی / ویل میں شامل',
+        statusWonOpt: 'نکل چکی / ویل سے باہر',
+        saveBtn: '💾 محفوظ کریں',
+        cancelBtn: 'منسوخ',
+        reminderModalTitle: '💬 جمع کروانے کا یاد دہانی میسج',
+        copyMsgBtn: '📋 میسج کاپی کریں',
+        sendWaBtn: '📱 واٹس ایپ پر بھیجیں',
+        receiptModalTitle: '🧾 ادائیگی کی رسید',
+        officialReceiptSub: 'باضابطہ ادائیگی کی رسید',
+        rcpNoLabel: 'رسید نمبر:',
+        rcpDateLabel: 'تاریخ:',
+        rcpMemberLabel: 'ممبر کا نام:',
+        rcpCycleLabel: 'مہینہ / قسط:',
+        rcpAmountLabel: 'وصول شدہ رقم:',
+        rcpStatusLabel: 'اسٹیٹس:',
+        rcpStamp: '✓ جمع ہو گئی (ادا شدہ)',
+        printPdfBtn: '🖨️ پرنٹ / PDF',
+        copyTextBtn: '📋 ٹیکسٹ کاپی',
+        shareWaBtn: '📤 شیئر / واٹس ایپ',
+        activeBadge: 'فعال',
+        paidBadge: '✓ جمع ہو گئی',
+        unpaidBadge: '⏳ باقی ہے',
+        wonBadge: '🏆 نکل چکی',
+        waitingBadge: '🎡 باقی',
+        markUnpaidBtn: 'باقی مارک کریں',
+        markPaidBtn: '✓ جمع ہو گئی',
+        viewReceiptBtn: '🧾 رسید',
+        reminderBtn: '💬 یاد دہانی میسج',
+        editBtn: '✏️ ایڈٹ',
+        deleteBtn: '🗑️ حذف',
+        undoBtn: '↩️ واپس',
+        wheelNoMembers: 'ممبرز شامل کریں',
+        wheelAllWon: 'تمام ممبرز کی کمیٹی نکل چکی!',
+        installmentWord: 'قسط',
+        defaultCurrency: 'روپے',
+        defaultCommitteeName: 'ماہانہ فیملی کمیٹی',
+        defaultCycle: 'دسمبر 2026',
+        remainingSuffix: 'باقی'
+      },
+      en: {
+        langToggle: '🌐 اردو',
+        secureAccessBadge: '🔒 Secure Access',
+        authModeLogin: 'Sign In',
+        authModeRegister: 'Create Account',
+        displayNameLabel: 'Full Name',
+        createAccountTitle: 'Create Account',
+        createAccountSub: 'Set your email/username and password to save your committees',
+        loginTitle: 'Committee Manager Login',
+        loginSub: 'Sign in to view and manage your committees',
+        createAccountBtn: '✅ Create Account & Enter',
+        loginBtn: '🔓 Sign In',
+        authHintNew: 'Use drbilalsajidbhutta@gmail.com to unlock the Admin & Store Manager panel.',
+        authHintExisting: 'Store logins and actions are tracked in the Admin Panel.',
+        wrongCreds: 'Incorrect email/username or password. Please try again.',
+        storeSuspendedErr: 'This Store Panel account has been suspended by the Admin.',
+        accountExistsErr: 'This account already exists.',
+        usernameLabel: 'Email / Store Login',
+        passwordLabel: 'Password / PIN',
+        newPasswordLabel: 'New Password / PIN',
+        logoutBtn: '🚪 Logout',
+        tabWheel: 'Spin Wheel',
+        tabMembers: 'Members',
+        tabReceipts: 'Receipts',
+        tabSettings: 'Settings',
+        tabAdmin: 'Admin',
+        adminBadgeText: 'Admin',
+        adminPanelTitle: '👑 Admin & Store Panel Manager',
+        adminSyncNote: 'Create Store Panel accounts here to hand over to store owners, and monitor every user login, committees, members, and live activity. Use the Android / Cloud App link for live sync across separate phones.',
+        adminStoresCount: 'Stores',
+        adminUsersCount: 'Users',
+        adminEventsCount: 'Activity',
+        adminStoresTab: '🏪 Store Accounts',
+        adminUsersTab: '👥 Users & Data',
+        adminActivityTab: '📋 Live Activity',
+        createStoreBtn: '➕ Create Store Account',
+        createStoreTitle: '🏪 Create New Store Panel',
+        storeNameLabel: 'Store Name *',
+        ownerNameLabel: 'Owner Name',
+        storeStatusActive: 'Active',
+        storeStatusSuspended: 'Suspended',
+        suspendStoreBtn: 'Suspend',
+        activateStoreBtn: 'Activate',
+        shareStoreBtn: '📤 Share Store Login',
+        adminNoStores: 'No store accounts created yet. Click above to create one.',
+        adminNoUsers: 'No users found yet.',
+        adminNoActivity: 'No activity recorded yet.',
+        adminBackToUsers: '← Back to list',
+        adminLastLogin: 'Last login:',
+        adminInspectBtn: 'Inspect',
+        adminUserActivityTitle: 'User Activity Log',
+        statCommittees: 'Total Committees',
+        statTotalMoneyAll: 'Total Money (All)',
+        statActiveCollected: 'Collected This Cycle',
+        statRemainingWheel: 'On Wheel',
+        wheelTitle: '🎯 Committee Spin Wheel',
+        spinBtn: '🎡 Spin Wheel (Draw)',
+        winnerCongrats: '🎉 Congratulations! Winner for this draw:',
+        winnersCardTitle: '🏆 Committee Winners (Drawn)',
+        winnersEmpty: 'No member has won a draw yet.',
+        drawHistoryTitle: '📜 Draw History',
+        drawsEmpty: 'No draws yet. Add members first, then spin the wheel!',
+        addMemberTitle: '➕ Add New Member',
+        memberNameLabel: 'Member Name *',
+        memberNamePh: 'e.g., Ahmed Ali',
+        memberPhoneLabel: 'Phone Number (Optional - for WhatsApp)',
+        addMemberBtn: 'Add Member',
+        membersListTitle: '👥 Members List',
+        newCycleBtn: '🔄 Start New Month',
+        filterAll: 'All',
+        filterUnpaid: 'Pending',
+        filterPaid: 'Paid',
+        filterNotWon: 'Remaining',
+        membersEmpty: 'No members match this filter.',
+        receiptsTitle: '🧾 Payment Receipts',
+        receiptsEmpty: 'No receipts yet. Mark a member as Paid in the Members tab.',
+        allCommittees: 'All Committees',
+        languageTitle: '🌐 Select Language / زبان',
+        allCommitteesTitle: '📋 All Committees',
+        addCommitteeBtn: '➕ New Committee',
+        newCommitteeTitle: '➕ Add New Committee',
+        createCommitteeBtn: 'Create Committee',
+        settingsTitle: '⚙️ Active Committee Settings',
+        legacyBannerText: '💡 Legacy 10,000 default detected — switch to 6,000:',
+        apply6000Short: 'Set 6,000',
+        committeeNameLabel: 'Committee Name',
+        monthlyAmountLabel: 'Monthly Installment',
+        cycleLabel: 'Current Month / Cycle',
+        currencyLabel: 'Currency',
+        saveSettingsBtn: '💾 Save Settings',
+        applyDefault6000Btn: '⚡ Set Default 6,000',
+        exportBackupBtn: '⬇️ Download Backup (JSON)',
+        importBackupBtn: '⬆️ Restore Backup',
+        resetAllBtn: '🗑️ Reset All Data',
+        accountTitle: '🔐 Account & Password',
+        updateCredentialsBtn: '🔑 Update Login Credentials',
+        editMemberTitle: '✏️ Edit Member Details',
+        committeeStatusLabel: 'Draw Status',
+        statusWaitingOpt: 'Waiting (On Wheel)',
+        statusWonOpt: 'Drawn (Won)',
+        saveBtn: '💾 Save',
+        cancelBtn: 'Cancel',
+        reminderModalTitle: '💬 Payment Reminder Message',
+        copyMsgBtn: '📋 Copy Message',
+        sendWaBtn: '📱 Send on WhatsApp',
+        receiptModalTitle: '🧾 Payment Receipt',
+        officialReceiptSub: 'Official Payment Receipt',
+        rcpNoLabel: 'Receipt #:',
+        rcpDateLabel: 'Date:',
+        rcpMemberLabel: 'Member Name:',
+        rcpCycleLabel: 'Month / Cycle:',
+        rcpAmountLabel: 'Amount Paid:',
+        rcpStatusLabel: 'Status:',
+        rcpStamp: '✓ PAID IN FULL',
+        printPdfBtn: '🖨️ Print / PDF',
+        copyTextBtn: '📋 Copy Text',
+        shareWaBtn: '📤 Share / WhatsApp',
+        activeBadge: 'Active',
+        paidBadge: '✓ Paid',
+        unpaidBadge: '⏳ Pending',
+        wonBadge: '🏆 Drawn',
+        waitingBadge: '🎡 Waiting',
+        markUnpaidBtn: 'Mark Unpaid',
+        markPaidBtn: '✓ Mark Paid',
+        viewReceiptBtn: '🧾 Receipt',
+        reminderBtn: '💬 Reminder',
+        editBtn: '✏️ Edit',
+        deleteBtn: '🗑️ Delete',
+        undoBtn: '↩️ Undo',
+        wheelNoMembers: 'Add Members',
+        wheelAllWon: 'All Members Drawn!',
+        installmentWord: 'Installment',
+        defaultCurrency: 'PKR',
+        defaultCommitteeName: 'Monthly Family Committee',
+        defaultCycle: 'Dec 2026',
+        remainingSuffix: 'left'
+      }
+    };
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function makeDefaultState(lang = 'ur') {
+      const cId = 'comm_' + uid();
+      const t = I18N[lang] || I18N.ur;
+      return {
+        language: lang,
+        activeCommitteeId: cId,
+        receiptSeq: 1,
+        committees: [
+          {
+            id: cId,
+            name: t.defaultCommitteeName,
+            amount: 6000,
+            cycle: t.defaultCycle,
+            currency: t.defaultCurrency,
+            amountCustomized: false,
+            members: [],
+            drawHistory: [],
+            receipts: []
+          }
+        ]
+      };
+    }
+
+    function loadStore() {
+      try {
+        const rawV3 = localStorage.getItem(STORAGE_V3);
+        if (rawV3) {
+          const parsed = JSON.parse(rawV3);
+          if (parsed && parsed.users && typeof parsed.users === 'object') {
+            return {
+              uiLanguage: parsed.uiLanguage === 'en' ? 'en' : 'ur',
+              users: parsed.users,
+              stores: Array.isArray(parsed.stores) ? parsed.stores : [],
+              activityLogs: Array.isArray(parsed.activityLogs) ? parsed.activityLogs : []
+            };
+          }
+        }
+      } catch {}
+
+      let legacyData = null;
+      try {
+        const rawV2 = localStorage.getItem(STORAGE_KEY);
+        if (rawV2) {
+          const parsed = JSON.parse(rawV2);
+          if (parsed && Array.isArray(parsed.committees) && parsed.committees.length > 0) {
+            legacyData = {
+              language: parsed.language === 'en' ? 'en' : 'ur',
+              activeCommitteeId: parsed.activeCommitteeId || parsed.committees[0].id,
+              receiptSeq: parsed.receiptSeq || 1,
+              committees: parsed.committees
+            };
+          }
+        }
+        if (!legacyData) {
+          const rawV1 = localStorage.getItem(LEGACY_KEY);
+          if (rawV1) {
+            const old = JSON.parse(rawV1);
+            const s = old.settings || {};
+            const cId = 'comm_' + uid();
+            let amt = Number(s.amount || 6000);
+            const members = Array.isArray(old.members) ? old.members : [];
+            const drawHistory = Array.isArray(old.drawHistory) ? old.drawHistory : [];
+            const receipts = Array.isArray(old.receipts) ? old.receipts : [];
+            if (!s.amountCustomized && amt === 10000 && members.length === 0 && drawHistory.length === 0 && receipts.length === 0) {
+              amt = 6000;
+            }
+            legacyData = {
+              language: 'ur',
+              activeCommitteeId: cId,
+              receiptSeq: old.receiptSeq || 1,
+              committees: [{
+                id: cId,
+                name: s.name || I18N.ur.defaultCommitteeName,
+                amount: amt,
+                cycle: s.cycle || I18N.ur.defaultCycle,
+                currency: s.currency || I18N.ur.defaultCurrency,
+                amountCustomized: !!s.amountCustomized,
+                members,
+                drawHistory,
+                receipts
+              }]
+            };
+          }
+        }
+      } catch {}
+
+      const users = {};
+      try {
+        const oldAuth = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+        if (oldAuth && oldAuth.username && oldAuth.passHash) {
+          const id = oldAuth.username.trim().toLowerCase();
+          users[id] = {
+            id,
+            email: oldAuth.username.trim(),
+            displayName: oldAuth.username.trim(),
+            passHash: oldAuth.passHash,
+            storeId: null,
+            createdAt: Date.now(),
+            lastLoginAt: Date.now(),
+            data: legacyData || makeDefaultState('ur')
+          };
+        }
+      } catch {}
+
+      const freshStore = {
+        uiLanguage: (legacyData && legacyData.language) || 'ur',
+        users,
+        stores: [],
+        activityLogs: []
+      };
+      localStorage.setItem(STORAGE_V3, JSON.stringify(freshStore));
+      return freshStore;
+    }
+
+    let store = loadStore();
+    let activeUserId = sessionStorage.getItem(SESSION_USER_KEY) || null;
+    if (activeUserId && !store.users[activeUserId]) {
+      activeUserId = null;
+      sessionStorage.removeItem(SESSION_USER_KEY);
+    }
+
+    let authMode = Object.keys(store.users).length === 0 ? 'register' : 'login';
+    let state = activeUserId ? store.users[activeUserId].data : makeDefaultState(store.uiLanguage || 'ur');
+    let memberFilter = 'all';
+    let showAllReceipts = false;
+    let adminSubTab = 'stores';
+    let inspectedAdminUserId = null;
+    let currentRotation = 0;
+    let isSpinning = false;
+    let activeReceipt = null;
+
+    function getActiveUser() {
+      return activeUserId ? store.users[activeUserId] : null;
+    }
+
+    function getActiveUserStore() {
+      const u = getActiveUser();
+      if (!u || !u.storeId) return null;
+      return store.stores.find(s => s.id === u.storeId) || null;
+    }
+
+    function isCurrentAdmin() {
+      const u = getActiveUser();
+      return !!(u && String(u.email || '').trim().toLowerCase() === ADMIN_EMAIL);
+    }
+
+    function getActiveCommittee() {
+      return state.committees.find(c => c.id === state.activeCommitteeId) || state.committees[0];
+    }
+
+    function saveStore() {
+      localStorage.setItem(STORAGE_V3, JSON.stringify(store));
+    }
+
+    function saveState() {
+      if (activeUserId && store.users[activeUserId]) {
+        store.users[activeUserId].data = state;
+      }
+      store.uiLanguage = state.language === 'en' ? 'en' : 'ur';
+      saveStore();
+    }
+
+    function logActivity(actionType, summary, details = '') {
+      const u = getActiveUser();
+      if (!u) return;
+      const myStore = getActiveUserStore();
+      store.activityLogs.unshift({
+        id: 'act_' + uid(),
+        userId: u.id,
+        userEmail: u.email,
+        userName: u.displayName || u.email,
+        storeName: myStore ? myStore.storeName : '',
+        actionType,
+        summary,
+        details,
+        createdAt: Date.now()
+      });
+      if (store.activityLogs.length > 500) {
+        store.activityLogs = store.activityLogs.slice(0, 500);
+      }
+      saveStore();
+    }
+
+    function tr(key) {
+      const lang = state.language === 'en' ? 'en' : 'ur';
+      return (I18N[lang] && I18N[lang][key]) || I18N.ur[key] || key;
+    }
+
+    async function hashPassword(str) {
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      let h = 0;
+      for (let i = 0; i < str.length; i++) {
+        h = ((h << 5) - h) + str.charCodeAt(i);
+        h |= 0;
+      }
+      return 'fb_' + h;
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode === 'register' ? 'register' : 'login';
+      document.getElementById('authError').classList.remove('show');
+      renderAuthGate();
+    }
+
+    function renderAuthGate() {
+      const hasAnyUser = Object.keys(store.users).length > 0;
+      if (!hasAnyUser) authMode = 'register';
+      const isReg = authMode === 'register';
+
+      document.getElementById('authModeLoginBtn').classList.toggle('active', !isReg);
+      document.getElementById('authModeRegBtn').classList.toggle('active', isReg);
+      document.getElementById('authDisplayNameGroup').style.display = isReg ? 'block' : 'none';
+      document.getElementById('authTitle').textContent = isReg ? tr('createAccountTitle') : tr('loginTitle');
+      document.getElementById('authSubtitle').textContent = isReg ? tr('createAccountSub') : tr('loginSub');
+      document.getElementById('authSubmitBtn').textContent = isReg ? tr('createAccountBtn') : tr('loginBtn');
+      document.getElementById('authHint').textContent = isReg ? tr('authHintNew') : tr('authHintExisting');
+      document.getElementById('authLangBtn').textContent = tr('langToggle');
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('authError');
+      errEl.classList.remove('show');
+      const rawIdentifier = document.getElementById('authUsername').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const displayNameInput = document.getElementById('authDisplayName').value.trim();
+      if (!rawIdentifier || password.length < 4) return;
+
+      const normalizedId = rawIdentifier.toLowerCase();
+      const passHash = await hashPassword(password);
+
+      if (authMode === 'register') {
+        if (store.users[normalizedId]) {
+          errEl.textContent = tr('accountExistsErr');
+          errEl.classList.add('show');
+          return;
+        }
+        const now = Date.now();
+        store.users[normalizedId] = {
+          id: normalizedId,
+          email: rawIdentifier,
+          displayName: displayNameInput || rawIdentifier.split('@')[0],
+          passHash,
+          storeId: null,
+          createdAt: now,
+          lastLoginAt: now,
+          data: makeDefaultState(state.language || store.uiLanguage || 'ur')
+        };
+        activeUserId = normalizedId;
+        state = store.users[activeUserId].data;
+        sessionStorage.setItem(SESSION_USER_KEY, activeUserId);
+        document.getElementById('authPassword').value = '';
+        logActivity('USER_LOGIN', `${store.users[activeUserId].displayName} registered & signed in`, rawIdentifier);
+        saveStore();
+        enterApp();
+      } else {
+        const existing = store.users[normalizedId];
+        if (existing && passHash === existing.passHash) {
+          const linkedStore = existing.storeId ? store.stores.find(s => s.id === existing.storeId) : null;
+          if (linkedStore && linkedStore.status === 'suspended') {
+            errEl.textContent = tr('storeSuspendedErr');
+            errEl.classList.add('show');
+            return;
+          }
+          existing.lastLoginAt = Date.now();
+          activeUserId = normalizedId;
+          state = existing.data;
+          sessionStorage.setItem(SESSION_USER_KEY, activeUserId);
+          document.getElementById('authPassword').value = '';
+          logActivity('USER_LOGIN', `${existing.displayName || existing.email} signed in`, linkedStore ? `Store: ${linkedStore.storeName}` : existing.email);
+          saveStore();
+          enterApp();
+        } else {
+          errEl.textContent = tr('wrongCreds');
+          errEl.classList.add('show');
+        }
+      }
+    }
+
+    async function changePassword(e) {
+      e.preventDefault();
+      const u = getActiveUser();
+      if (!u) return;
+      const newIdentifier = document.getElementById('newAuthUsername').value.trim();
+      const password = document.getElementById('newAuthPassword').value;
+      if (!newIdentifier || password.length < 4) return;
+      const passHash = await hashPassword(password);
+      const newId = newIdentifier.toLowerCase();
+      if (newId !== u.id && store.users[newId]) {
+        showToast(tr('accountExistsErr'));
+        return;
+      }
+      if (newId !== u.id) {
+        delete store.users[u.id];
+        u.id = newId;
+        activeUserId = newId;
+        sessionStorage.setItem(SESSION_USER_KEY, newId);
+      }
+      u.email = newIdentifier;
+      u.passHash = passHash;
+      store.users[u.id] = u;
+      logActivity('ACCOUNT_UPDATED', 'Updated login credentials', newIdentifier);
+      saveStore();
+      document.getElementById('newAuthPassword').value = '';
+      renderHeaderAndStats();
+      showToast(state.language === 'en' ? 'Login credentials updated!' : 'لاگ ان تفصیلات اپڈیٹ ہو گئیں!');
+    }
+
+    function logout() {
+      sessionStorage.removeItem(SESSION_USER_KEY);
+      activeUserId = null;
+      inspectedAdminUserId = null;
+      document.getElementById('appShell').style.display = 'none';
+      document.getElementById('authGate').style.display = 'flex';
+      setAuthMode('login');
+    }
+
+    function enterApp() {
+      const u = getActiveUser();
+      if (!u) return logout();
+      state = u.data;
+      document.getElementById('authGate').style.display = 'none';
+      document.getElementById('appShell').style.display = 'block';
+      document.getElementById('newAuthUsername').value = u.email;
+      applyLanguageUI();
+      syncSettingsInputs();
+      if (!isCurrentAdmin()) switchTab('wheel');
+      renderAll();
+    }
+
+    function applyLanguageUI() {
+      const lang = state.language === 'en' ? 'en' : 'ur';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = tr(key);
+      });
+
+      document.getElementById('memberNameInput').placeholder = tr('memberNamePh');
+      document.getElementById('topLangBtn').textContent = tr('langToggle');
+      document.getElementById('authLangBtn').textContent = tr('langToggle');
+      document.getElementById('btnLangUr').className = lang === 'ur' ? 'btn btn-primary' : 'btn btn-outline';
+      document.getElementById('btnLangEn').className = lang === 'en' ? 'btn btn-primary' : 'btn btn-outline';
+      renderAuthGate();
+    }
+
+    function toggleLanguage() {
+      setLanguage(state.language === 'en' ? 'ur' : 'en');
+    }
+
+    function setLanguage(lang) {
+      state.language = lang === 'en' ? 'en' : 'ur';
+      saveState();
+      if (getActiveUser()) {
+        logActivity('LANGUAGE_CHANGED', `Language switched to ${state.language.toUpperCase()}`);
+      }
+      applyLanguageUI();
+      renderAll();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function formatMoney(num, currencyOverride) {
+      const c = getActiveCommittee();
+      const cur = currencyOverride || c.currency || tr('defaultCurrency');
+      return Number(num || 0).toLocaleString('en-US') + ' ' + cur;
+    }
+
+    function formatDate(ts) {
+      const locale = state.language === 'en' ? 'en-US' : 'ur-PK';
+      return new Date(ts).toLocaleString(locale, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function switchTab(tab) {
+      if (tab === 'admin' && !isCurrentAdmin()) tab = 'wheel';
+      document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.section').forEach(sec => sec.classList.toggle('active', sec.id === 'tab-' + tab));
+      if (tab === 'wheel') drawWheel();
+      if (tab === 'admin') renderAdminPanel();
+    }
+
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function selectCommittee(id) {
+      state.activeCommitteeId = id;
+      document.getElementById('winnerBanner').classList.remove('show');
+      saveState();
+      syncSettingsInputs();
+      renderAll();
+    }
+
+    function openNewCommitteeModal() {
+      document.getElementById('newCommName').value = '';
+      document.getElementById('newCommAmount').value = '6000';
+      document.getElementById('newCommCycle').value = tr('defaultCycle');
+      document.getElementById('newCommCurrency').value = tr('defaultCurrency');
+      document.getElementById('newCommitteeModal').classList.add('open');
+    }
+
+    function createNewCommittee(e) {
+      e.preventDefault();
+      const name = document.getElementById('newCommName').value.trim();
+      if (!name) return;
+      const amount = Math.max(1, Number(document.getElementById('newCommAmount').value) || 6000);
+      const cycle = document.getElementById('newCommCycle').value.trim() || tr('defaultCycle');
+      const currency = document.getElementById('newCommCurrency').value.trim() || tr('defaultCurrency');
+      const newComm = {
+        id: 'comm_' + uid(),
+        name,
+        amount,
+        cycle,
+        currency,
+        amountCustomized: true,
+        members: [],
+        drawHistory: [],
+        receipts: []
+      };
+      state.committees.push(newComm);
+      state.activeCommitteeId = newComm.id;
+      saveState();
+      logActivity('COMMITTEE_CREATED', `Created committee "${name}"`, `${amount} ${currency} • ${cycle}`);
+      closeModal('newCommitteeModal');
+      syncSettingsInputs();
+      renderAll();
+      showToast(state.language === 'en' ? `Committee "${name}" created!` : `نئی کمیٹی "${name}" شامل ہو گئی!`);
+    }
+
+    function deleteCommittee(id) {
+      if (state.committees.length <= 1) return;
+      const c = state.committees.find(x => x.id === id);
+      if (!c) return;
+      const msg = state.language === 'en'
+        ? `Delete "${c.name}" and all its members/receipts?`
+        : `کیا آپ واقعی "${c.name}" اور اس کے تمام ممبرز/رسیدیں حذف کرنا چاہتے ہیں؟`;
+      if (!confirm(msg)) return;
+      state.committees = state.committees.filter(x => x.id !== id);
+      if (state.activeCommitteeId === id) {
+        state.activeCommitteeId = state.committees[0].id;
+      }
+      saveState();
+      logActivity('COMMITTEE_DELETED', `Deleted committee "${c.name}"`);
+      syncSettingsInputs();
+      renderAll();
+    }
+
+    function syncSettingsInputs() {
+      const c = getActiveCommittee();
+      document.getElementById('settingName').value = c.name;
+      document.getElementById('settingAmount').value = c.amount;
+      document.getElementById('settingCycle').value = c.cycle || '';
+      document.getElementById('settingCurrency').value = c.currency || tr('defaultCurrency');
+      document.getElementById('legacyAmountNotice').style.display = Number(c.amount) === 10000 ? 'flex' : 'none';
+    }
+
+    function syncActiveReceiptsWithSettings() {
+      const c = getActiveCommittee();
+      const activeIds = new Set(c.members.filter(m => m.paid && m.lastReceiptId).map(m => m.lastReceiptId));
+      c.receipts.forEach(r => {
+        if (activeIds.has(r.id)) {
+          r.committeeName = c.name;
+          r.cycle = c.cycle;
+          r.amount = c.amount;
+          r.currency = c.currency;
+        }
+      });
+    }
+
+    function saveSettings(e) {
+      e.preventDefault();
+      const c = getActiveCommittee();
+      c.name = document.getElementById('settingName').value.trim() || tr('defaultCommitteeName');
+      c.amount = Math.max(1, Number(document.getElementById('settingAmount').value) || 6000);
+      c.cycle = document.getElementById('settingCycle').value.trim() || tr('defaultCycle');
+      c.currency = document.getElementById('settingCurrency').value.trim() || tr('defaultCurrency');
+      c.amountCustomized = true;
+
+      syncActiveReceiptsWithSettings();
+      saveState();
+      logActivity('COMMITTEE_UPDATED', `Updated "${c.name}"`, `${c.amount} ${c.currency} • ${c.cycle}`);
+      syncSettingsInputs();
+      renderAll();
+      showToast(state.language === 'en' ? 'Settings saved & synced!' : 'سیٹنگز محفوظ ہو گئیں!');
+    }
+
+    function applyDefault6000() {
+      const c = getActiveCommittee();
+      c.amount = 6000;
+      c.amountCustomized = true;
+      syncActiveReceiptsWithSettings();
+      saveState();
+      logActivity('COMMITTEE_UPDATED', `Set "${c.name}" amount to 6,000`);
+      syncSettingsInputs();
+      renderAll();
+      showToast(state.language === 'en' ? 'Installment set to 6,000!' : 'ماہانہ قسط 6,000 روپے سیٹ کر دی گئی!');
+    }
+
+    function addMember(e) {
+      e.preventDefault();
+      const c = getActiveCommittee();
+      const nameEl = document.getElementById('memberNameInput');
+      const phoneEl = document.getElementById('memberPhoneInput');
+      const name = nameEl.value.trim();
+      const phone = phoneEl.value.trim();
+      if (!name) return;
+
+      c.members.push({
+        id: uid(),
+        name,
+        phone,
+        paid: false,
+        won: false,
+        lastReceiptId: null,
+        createdAt: Date.now()
+      });
+      nameEl.value = '';
+      phoneEl.value = '';
+      saveState();
+      logActivity('MEMBER_ADDED', `Added member "${name}"`, `${c.name}${phone ? ' • ' + phone : ''}`);
+      renderAll();
+      showToast(state.language === 'en' ? `Added ${name}` : `${name} کو شامل کر دیا گیا`);
+    }
+
+    function openEditMemberModal(id) {
+      const c = getActiveCommittee();
+      const m = c.members.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('editMemberId').value = m.id;
+      document.getElementById('editMemberName').value = m.name;
+      document.getElementById('editMemberPhone').value = m.phone || '';
+      document.getElementById('editMemberWon').value = m.won ? 'true' : 'false';
+      document.getElementById('editMemberModal').classList.add('open');
+    }
+
+    function saveEditedMember(e) {
+      e.preventDefault();
+      const c = getActiveCommittee();
+      const id = document.getElementById('editMemberId').value;
+      const name = document.getElementById('editMemberName').value.trim();
+      const phone = document.getElementById('editMemberPhone').value.trim();
+      const won = document.getElementById('editMemberWon').value === 'true';
+      if (!name) return;
+
+      const m = c.members.find(x => x.id === id);
+      if (!m) return;
+
+      m.name = name;
+      m.phone = phone;
+      m.won = won;
+
+      if (m.lastReceiptId) {
+        const rcp = c.receipts.find(r => r.id === m.lastReceiptId);
+        if (rcp) rcp.memberName = name;
+      }
+
+      saveState();
+      logActivity('MEMBER_EDITED', `Edited member "${name}"`, `${c.name} • ${won ? 'Won' : 'Waiting'}`);
+      closeModal('editMemberModal');
+      renderAll();
+      showToast(state.language === 'en' ? 'Member updated!' : `${name} کی تفصیلات محفوظ ہو گئیں!`);
+    }
+
+    function deleteMember(id) {
+      const c = getActiveCommittee();
+      const m = c.members.find(x => x.id === id);
+      if (!m) return;
+      const msg = state.language === 'en' ? `Delete "${m.name}"?` : `کیا آپ واقعی "${m.name}" کو حذف کرنا چاہتے ہیں؟`;
+      if (!confirm(msg)) return;
+      c.members = c.members.filter(x => x.id !== id);
+      saveState();
+      logActivity('MEMBER_DELETED', `Deleted member "${m.name}"`, c.name);
+      renderAll();
+    }
+
+    function togglePaid(id) {
+      const c = getActiveCommittee();
+      const m = c.members.find(x => x.id === id);
+      if (!m) return;
+
+      if (!m.paid) {
+        m.paid = true;
+        const rcpNum = `RCP-${String(state.receiptSeq).padStart(4, '0')}`;
+        state.receiptSeq += 1;
+        const receipt = {
+          id: uid(),
+          receiptNumber: rcpNum,
+          memberId: m.id,
+          memberName: m.name,
+          committeeName: c.name,
+          cycle: c.cycle,
+          amount: c.amount,
+          currency: c.currency,
+          status: state.language === 'en' ? 'Paid' : 'جمع ہو گئی',
+          createdAt: Date.now()
+        };
+        m.lastReceiptId = receipt.id;
+        c.receipts.unshift(receipt);
+        saveState();
+        logActivity('PAYMENT_PAID', `Marked "${m.name}" paid (${rcpNum})`, `${c.name} • ${c.amount} ${c.currency}`);
+        renderAll();
+        openReceiptModal(receipt.id, c.id);
+      } else {
+        m.paid = false;
+        if (m.lastReceiptId) {
+          c.receipts = c.receipts.filter(r => r.id !== m.lastReceiptId);
+          m.lastReceiptId = null;
+        }
+        saveState();
+        logActivity('PAYMENT_UNPAID', `Marked "${m.name}" unpaid`, c.name);
+        renderAll();
+      }
+    }
+
+    function startNewMonthCycle() {
+      const c = getActiveCommittee();
+      const promptText = state.language === 'en' ? 'Enter new month/cycle label:' : 'نئے مہینے یا قسط کا نام لکھیں:';
+      const nextCycle = prompt(promptText, c.cycle);
+      if (nextCycle === null) return;
+      if (nextCycle.trim()) c.cycle = nextCycle.trim();
+      c.members.forEach(m => {
+        m.paid = false;
+        m.lastReceiptId = null;
+      });
+      saveState();
+      logActivity('NEW_CYCLE', `Started new cycle "${c.cycle}"`, c.name);
+      syncSettingsInputs();
+      renderAll();
+    }
+
+    function setMemberFilter(filter, btn) {
+      memberFilter = filter;
+      document.querySelectorAll('.filter-row .chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderMembers();
+    }
+
+    function setReceiptScope(all) {
+      showAllReceipts = all;
+      document.getElementById('rcpScopeActive').classList.toggle('active', !all);
+      document.getElementById('rcpScopeAll').classList.toggle('active', all);
+      renderReceipts();
+    }
+
+    function normalizePhone(phone) {
+      if (!phone) return '';
+      let digits = phone.replace(/[^\d+]/g, '');
+      if (digits.startsWith('+')) digits = digits.slice(1);
+      if (digits.startsWith('03') && digits.length === 11) digits = '92' + digits.slice(1);
+      else if (digits.startsWith('00')) digits = digits.slice(2);
+      return digits;
+    }
+
+    function openReminderModal(memberId) {
+      const c = getActiveCommittee();
+      const m = c.members.find(x => x.id === memberId);
+      if (!m) return;
+      const amtStr = formatMoney(c.amount, c.currency);
+      const msg = state.language === 'en'
+        ? `Assalam-o-Alaikum ${m.name},\nThis is a reminder for "${c.name}" (${c.cycle}) installment of ${amtStr}.\nPlease submit your payment on time. Thank you!`
+        : `السلام علیکم ${m.name}!\nکمیٹی "${c.name}" (${c.cycle}) کی قسط ${amtStr} جمع کروانے کی یاد دہانی۔\nبراہِ کرم اپنی قسط بروقت جمع کروا دیں۔ شکریہ!`;
+
+      const textarea = document.getElementById('reminderText');
+      textarea.value = msg;
+
+      const updateWaLink = () => {
+        const cleanPhone = normalizePhone(m.phone);
+        const encoded = encodeURIComponent(textarea.value);
+        document.getElementById('reminderWhatsappLink').href = cleanPhone
+          ? `https://wa.me/${cleanPhone}?text=${encoded}`
+          : `https://wa.me/?text=${encoded}`;
+      };
+      textarea.oninput = updateWaLink;
+      updateWaLink();
+      document.getElementById('reminderModal').classList.add('open');
+    }
+
+    function copyReminder() {
+      copyText(document.getElementById('reminderText').value, state.language === 'en' ? 'Reminder copied!' : 'یاد دہانی میسج کاپی ہو گیا!');
+    }
+
+    function openReceiptModal(receiptId, committeeId) {
+      let r = null;
+      if (committeeId) {
+        const comm = state.committees.find(c => c.id === committeeId);
+        r = comm?.receipts.find(x => x.id === receiptId);
+      } else {
+        for (const comm of state.committees) {
+          r = comm.receipts.find(x => x.id === receiptId);
+          if (r) break;
+        }
+      }
+      if (!r) return;
+      activeReceipt = r;
+      document.getElementById('rcpCommittee').textContent = r.committeeName;
+      document.getElementById('rcpNumber').textContent = r.receiptNumber;
+      document.getElementById('rcpDate').textContent = formatDate(r.createdAt);
+      document.getElementById('rcpMember').textContent = r.memberName;
+      document.getElementById('rcpCycle').textContent = r.cycle || '-';
+      document.getElementById('rcpAmount').textContent = formatMoney(r.amount, r.currency);
+      document.getElementById('rcpStatus').textContent = r.status;
+      document.getElementById('receiptModal').classList.add('open');
+    }
+
+    function buildReceiptText(r) {
+      return `🧾 ${tr('receiptModalTitle')}\n` +
+        `${tr('committeeNameLabel')}: ${r.committeeName}\n` +
+        `${tr('rcpNoLabel')} ${r.receiptNumber}\n` +
+        `${tr('rcpDateLabel')} ${formatDate(r.createdAt)}\n` +
+        `${tr('rcpMemberLabel')} ${r.memberName}\n` +
+        `${tr('rcpCycleLabel')} ${r.cycle || '-'}\n` +
+        `${tr('rcpAmountLabel')} ${formatMoney(r.amount, r.currency)}\n` +
+        `${tr('rcpStatusLabel')} ✅ ${r.status}`;
+    }
+
+    function copyReceiptText() {
+      if (!activeReceipt) return;
+      copyText(buildReceiptText(activeReceipt), state.language === 'en' ? 'Receipt copied!' : 'رسید کا ٹیکسٹ کاپی ہو گیا!');
+    }
+
+    function shareReceiptWhatsApp() {
+      if (!activeReceipt) return;
+      const text = buildReceiptText(activeReceipt);
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(waUrl, '_blank');
+    }
+
+    function copyText(text, toastMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(toastMsg)).catch(() => fallbackCopy(text, toastMsg));
+      } else {
+        fallbackCopy(text, toastMsg);
+      }
+    }
+
+    function fallbackCopy(text, toastMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(toastMsg);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function getEligibleMembers() {
+      return getActiveCommittee().members.filter(m => !m.won);
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById('wheelCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const cx = W / 2;
+      const cy = H / 2;
+      const radius = Math.min(cx, cy) - 10;
+
+      ctx.clearRect(0, 0, W, H);
+      const c = getActiveCommittee();
+      const eligible = getEligibleMembers();
+
+      if (eligible.length === 0) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#1E293B';
+        ctx.fill();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#10B981';
+        ctx.stroke();
+
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = '700 28px "IBM Plex Sans Arabic", Tahoma, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(c.members.length === 0 ? tr('wheelNoMembers') : tr('wheelAllWon'), cx, cy);
+        return;
+      }
+
+      const sliceAngle = (Math.PI * 2) / eligible.length;
+      eligible.forEach((member, idx) => {
+        const start = currentRotation + idx * sliceAngle;
+        const end = start + sliceAngle;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[idx % WHEEL_COLORS.length];
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#F8FAFC';
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + sliceAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+        ctx.shadowBlur = 4;
+        const fontSize = eligible.length > 12 ? 20 : eligible.length > 7 ? 24 : 28;
+        ctx.font = `700 ${fontSize}px "IBM Plex Sans Arabic", Tahoma, sans-serif`;
+        const label = member.name.length > 15 ? member.name.slice(0, 14) + '…' : member.name;
+        ctx.fillText(label, radius - 26, 0);
+        ctx.restore();
+      });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 44, 0, Math.PI * 2);
+      ctx.fillStyle = '#0F172A';
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#F59E0B';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+      ctx.fillStyle = '#10B981';
+      ctx.fill();
+    }
+
+    function spinWheel() {
+      if (isSpinning) return;
+      const eligible = getEligibleMembers();
+      if (eligible.length === 0) return;
+
+      isSpinning = true;
+      document.getElementById('spinBtn').disabled = true;
+      document.getElementById('winnerBanner').classList.remove('show');
+
+      const sliceAngle = (Math.PI * 2) / eligible.length;
+      const winnerIndex = Math.floor(Math.random() * eligible.length);
+      const jitter = (Math.random() - 0.5) * sliceAngle * 0.6;
+      const targetAngleMod = -Math.PI / 2 - (winnerIndex * sliceAngle + sliceAngle / 2 + jitter);
+      const extraTurns = (5 + Math.floor(Math.random() * 3)) * Math.PI * 2;
+      const currentMod = ((currentRotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const delta = ((targetAngleMod - currentMod) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+      const startRot = currentRotation;
+      const endRot = startRot + extraTurns + delta;
+
+      const duration = 4500;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        currentRotation = startRot + (endRot - startRot) * (1 - Math.pow(1 - progress, 4));
+        drawWheel();
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          document.getElementById('spinBtn').disabled = false;
+          onWheelStopped(eligible[winnerIndex]);
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    function onWheelStopped(winner) {
+      const c = getActiveCommittee();
+      const member = c.members.find(m => m.id === winner.id);
+      if (member) member.won = true;
+
+      const totalPool = c.members.length * c.amount;
+      const entry = {
+        id: uid(),
+        round: c.drawHistory.length + 1,
+        memberId: winner.id,
+        memberName: winner.name,
+        cycle: c.cycle,
+        poolAmount: totalPool,
+        currency: c.currency,
+        createdAt: Date.now()
+      };
+      c.drawHistory.unshift(entry);
+      saveState();
+      logActivity('WHEEL_DRAW', `Wheel winner: "${winner.name}" (#${entry.round})`, `${c.name} • ${totalPool} ${entry.currency}`);
+
+      document.getElementById('winnerNameText').textContent = winner.name;
+      document.getElementById('winnerMetaText').textContent =
+        `#${entry.round} • ${formatDate(entry.createdAt)} • ${formatMoney(totalPool, entry.currency)}`;
+      document.getElementById('winnerBanner').classList.add('show');
+      renderAll();
+    }
+
+    function undoDrawHistory(drawId) {
+      const c = getActiveCommittee();
+      const item = c.drawHistory.find(d => d.id === drawId);
+      if (!item) return;
+      const msg = state.language === 'en'
+        ? `Undo draw for "${item.memberName}"?`
+        : `کیا آپ "${item.memberName}" کا ڈرا واپس لینا چاہتے ہیں؟`;
+      if (!confirm(msg)) return;
+      const m = c.members.find(x => x.id === item.memberId);
+      if (m) m.won = false;
+      c.drawHistory = c.drawHistory.filter(d => d.id !== drawId);
+      saveState();
+      logActivity('DRAW_UNDONE', `Undid draw for "${item.memberName}"`, c.name);
+      renderAll();
+    }
+
+    function renderHeaderAndStats() {
+      const c = getActiveCommittee();
+      const eligible = c.members.filter(m => !m.won);
+      const paidCount = c.members.filter(m => m.paid).length;
+      const activeCollected = paidCount * c.amount;
+      const totalAllMoney = state.committees.reduce(
+        (sum, comm) => sum + (comm.receipts || []).reduce((s, r) => s + Number(r.amount || 0), 0),
+        0
+      );
+
+      const u = getActiveUser();
+      const isAdmin = isCurrentAdmin();
+      const myStore = getActiveUserStore();
+      document.getElementById('headerAdminBadge').style.display = isAdmin ? 'inline-flex' : 'none';
+      const storeBadgeEl = document.getElementById('headerStoreBadge');
+      if (!isAdmin && myStore) {
+        storeBadgeEl.textContent = `🏪 ${myStore.storeName}`;
+        storeBadgeEl.style.display = 'inline-flex';
+      } else {
+        storeBadgeEl.style.display = 'none';
+      }
+      document.getElementById('desktopAdminNav').style.display = isAdmin ? 'inline-block' : 'none';
+      document.getElementById('mobileAdminNav').style.display = isAdmin ? 'flex' : 'none';
+      document.getElementById('headerUserChip').textContent = u ? (u.email || u.displayName) : '';
+
+      document.getElementById('headerCommitteeName').textContent = c.name;
+      document.getElementById('headerSubInfo').textContent =
+        `${c.cycle || ''} • ${tr('installmentWord')}: ${formatMoney(c.amount, c.currency)}`;
+
+      document.getElementById('statTotalCommittees').textContent = state.committees.length;
+      document.getElementById('statTotalMoneyAll').textContent = formatMoney(totalAllMoney, c.currency);
+      document.getElementById('statCollected').textContent = `${formatMoney(activeCollected, c.currency)} (${paidCount}/${c.members.length})`;
+      document.getElementById('statRemainingWheel').textContent = `${eligible.length}/${c.members.length}`;
+      document.getElementById('wheelPoolBadge').textContent = `${eligible.length} ${tr('remainingSuffix')}`;
+
+      const bar = document.getElementById('committeeBar');
+      bar.innerHTML = state.committees.map(comm => {
+        const active = comm.id === c.id ? 'active' : '';
+        return `<button type="button" class="comm-chip ${active}" onclick="selectCommittee('${comm.id}')">${escapeHtml(comm.name)}</button>`;
+      }).join('') + `<button type="button" class="comm-chip add-btn" onclick="openNewCommitteeModal()">+ ${escapeHtml(tr('addCommitteeBtn').replace('➕ ', ''))}</button>`;
+    }
+
+    function renderCommitteesSettings() {
+      const c = getActiveCommittee();
+      const container = document.getElementById('committeesSettingsList');
+      container.innerHTML = state.committees.map(comm => {
+        const isActive = comm.id === c.id;
+        return `
+          <div class="committee-row ${isActive ? 'active' : ''}">
+            <div style="cursor: pointer; flex: 1;" onclick="selectCommittee('${comm.id}')">
+              <strong>${escapeHtml(comm.name)}</strong>
+              ${isActive ? `<span class="badge badge-paid" style="margin-inline-start: 6px;">${escapeHtml(tr('activeBadge'))}</span>` : ''}
+              <div style="font-size: 0.82rem; color: var(--muted);">
+                ${escapeHtml(formatMoney(comm.amount, comm.currency))} • ${escapeHtml(comm.cycle)} • ${comm.members.length} ${escapeHtml(tr('tabMembers'))}
+              </div>
+            </div>
+            ${state.committees.length > 1
+              ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteCommittee('${comm.id}')">${escapeHtml(tr('deleteBtn'))}</button>`
+              : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderWinnersSummary() {
+      const c = getActiveCommittee();
+      const winners = c.members.filter(m => m.won);
+      document.getElementById('winnersCountBadge').textContent = `${winners.length}/${c.members.length}`;
+      const el = document.getElementById('winnersListSummary');
+      if (winners.length === 0) {
+        el.innerHTML = `<div class="empty-state">${escapeHtml(tr('winnersEmpty'))}</div>`;
+        return;
+      }
+      el.innerHTML = `<div class="winners-pills">` +
+        winners.map((w, idx) => `<span class="winner-pill">${idx + 1}. 🏆 ${escapeHtml(w.name)}</span>`).join('') +
+        `</div>`;
+    }
+
+    function renderMembers() {
+      const c = getActiveCommittee();
+      const list = c.members.filter(m => {
+        if (memberFilter === 'unpaid') return !m.paid;
+        if (memberFilter === 'paid') return m.paid;
+        if (memberFilter === 'not_won') return !m.won;
+        return true;
+      });
+      const container = document.getElementById('membersContainer');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-state">${escapeHtml(tr('membersEmpty'))}</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(m => `
+        <div class="member-item">
+          <div class="member-top">
+            <div>
+              <div class="member-name">${escapeHtml(m.name)}</div>
+              ${m.phone ? `<div class="member-phone">${escapeHtml(m.phone)}</div>` : ''}
+            </div>
+            <div class="badges">
+              <span class="badge ${m.paid ? 'badge-paid' : 'badge-unpaid'}">${m.paid ? tr('paidBadge') : tr('unpaidBadge')}</span>
+              <span class="badge ${m.won ? 'badge-won' : 'badge-waiting'}">${m.won ? tr('wonBadge') : tr('waitingBadge')}</span>
+            </div>
+          </div>
+          <div class="member-actions">
+            <button class="btn btn-sm ${m.paid ? 'btn-warning' : 'btn-primary'}" onclick="togglePaid('${m.id}')">
+              ${m.paid ? tr('markUnpaidBtn') : tr('markPaidBtn')}
+            </button>
+            ${m.paid && m.lastReceiptId ? `<button class="btn btn-sm btn-outline" onclick="openReceiptModal('${m.lastReceiptId}', '${c.id}')">${tr('viewReceiptBtn')}</button>` : ''}
+            <button class="btn btn-sm btn-whatsapp" onclick="openReminderModal('${m.id}')">${tr('reminderBtn')}</button>
+            <button class="btn btn-sm btn-info" onclick="openEditMemberModal('${m.id}')">${tr('editBtn')}</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteMember('${m.id}')">${tr('deleteBtn')}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderDrawHistory() {
+      const c = getActiveCommittee();
+      document.getElementById('historyCountBadge').textContent = c.drawHistory.length;
+      const el = document.getElementById('drawHistoryList');
+      if (c.drawHistory.length === 0) {
+        el.innerHTML = `<div class="empty-state">${escapeHtml(tr('drawsEmpty'))}</div>`;
+        return;
+      }
+      el.innerHTML = c.drawHistory.map(d => `
+        <div class="history-item">
+          <div>
+            <strong class="history-winner-name">🏆 ${escapeHtml(d.memberName)}</strong>
+            <div style="font-size: 0.82rem; color: var(--muted);">
+              #${d.round} • ${escapeHtml(d.cycle || '')} • ${formatDate(d.createdAt)}
+            </div>
+          </div>
+          <button class="btn btn-sm btn-outline" onclick="undoDrawHistory('${d.id}')">${tr('undoBtn')}</button>
+        </div>
+      `).join('');
+    }
+
+    function renderReceipts() {
+      const c = getActiveCommittee();
+      const scopeRow = document.getElementById('receiptScopeRow');
+      scopeRow.style.display = state.committees.length > 1 ? 'flex' : 'none';
+      document.getElementById('rcpScopeActive').textContent = c.name;
+
+      const list = showAllReceipts
+        ? state.committees.flatMap(comm => comm.receipts.map(r => ({ ...r, _commId: comm.id }))).sort((a, b) => b.createdAt - a.createdAt)
+        : c.receipts.map(r => ({ ...r, _commId: c.id }));
+
+      document.getElementById('receiptsCountBadge').textContent = list.length;
+      const el = document.getElementById('receiptsList');
+      if (list.length === 0) {
+        el.innerHTML = `<div class="empty-state">${escapeHtml(tr('receiptsEmpty'))}</div>`;
+        return;
+      }
+      el.innerHTML = list.map(r => `
+        <div class="history-item">
+          <div>
+            <strong class="history-winner-name">${escapeHtml(r.memberName)}</strong>
+            <span style="color: #34D399; font-weight: 700;"> • ${escapeHtml(formatMoney(r.amount, r.currency))}</span>
+            <div style="font-size: 0.82rem; color: var(--muted);">
+              ${escapeHtml(r.committeeName)} • ${escapeHtml(r.receiptNumber)} • ${formatDate(r.createdAt)}
+            </div>
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="openReceiptModal('${r.id}', '${r._commId}')">${tr('viewReceiptBtn')}</button>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function actionIcon(type) {
+      switch (type) {
+        case 'USER_LOGIN': return '🔓';
+        case 'STORE_CREATED': return '🏪';
+        case 'STORE_UPDATED': return '🔄';
+        case 'STORE_DELETED': return '🗑️';
+        case 'COMMITTEE_CREATED': return '➕';
+        case 'COMMITTEE_UPDATED': return '✏️';
+        case 'COMMITTEE_DELETED': return '🗑️';
+        case 'MEMBER_ADDED': return '👤';
+        case 'MEMBER_EDITED': return '📝';
+        case 'MEMBER_DELETED': return '❌';
+        case 'PAYMENT_PAID': return '✅';
+        case 'PAYMENT_UNPAID': return '⏳';
+        case 'WHEEL_DRAW': return '🎡';
+        case 'DRAW_UNDONE': return '↩️';
+        case 'NEW_CYCLE': return '🔄';
+        default: return '📌';
+      }
+    }
+
+    function setAdminSubTab(tab) {
+      adminSubTab = tab;
+      document.getElementById('adminSubStoresBtn').classList.toggle('active', adminSubTab === 'stores');
+      document.getElementById('adminSubUsersBtn').classList.toggle('active', adminSubTab === 'users');
+      document.getElementById('adminSubActivityBtn').classList.toggle('active', adminSubTab === 'activity');
+      document.getElementById('adminStoresSection').style.display = adminSubTab === 'stores' ? 'block' : 'none';
+      document.getElementById('adminUsersSection').style.display = adminSubTab === 'users' ? 'block' : 'none';
+      document.getElementById('adminActivitySection').style.display = adminSubTab === 'activity' ? 'block' : 'none';
+    }
+
+    function openCreateStoreModal() {
+      document.getElementById('newStoreName').value = '';
+      document.getElementById('newStoreOwnerName').value = '';
+      document.getElementById('newStoreEmail').value = '';
+      document.getElementById('newStorePassword').value = '';
+      document.getElementById('newStorePhone').value = '';
+      document.getElementById('createStoreModal').classList.add('open');
+    }
+
+    async function createStoreAccount(e) {
+      e.preventDefault();
+      if (!isCurrentAdmin()) return;
+      const storeName = document.getElementById('newStoreName').value.trim();
+      const ownerName = document.getElementById('newStoreOwnerName').value.trim();
+      const ownerEmail = document.getElementById('newStoreEmail').value.trim();
+      const password = document.getElementById('newStorePassword').value;
+      const ownerPhone = document.getElementById('newStorePhone').value.trim();
+      if (!storeName || !ownerEmail || password.length < 4) return;
+
+      const userId = ownerEmail.toLowerCase();
+      if (store.users[userId]) {
+        showToast(tr('accountExistsErr'));
+        return;
+      }
+
+      const storeId = 'store_' + uid();
+      const storeCode = 'STR-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+      const passHash = await hashPassword(password);
+      const now = Date.now();
+
+      store.stores.unshift({
+        id: storeId,
+        storeName,
+        storeCode,
+        ownerName: ownerName || ownerEmail.split('@')[0],
+        ownerEmail,
+        ownerPhone,
+        status: 'active',
+        userId,
+        createdAt: now
+      });
+
+      store.users[userId] = {
+        id: userId,
+        email: ownerEmail,
+        displayName: ownerName || storeName,
+        passHash,
+        storeId,
+        createdAt: now,
+        lastLoginAt: null,
+        data: makeDefaultState(state.language)
+      };
+
+      logActivity('STORE_CREATED', `Created store account: "${storeName}"`, `Code: ${storeCode} • Login: ${ownerEmail}`);
+      saveStore();
+      closeModal('createStoreModal');
+      renderAdminPanel();
+      showToast(state.language === 'en' ? `Store "${storeName}" created!` : `سٹور اکاؤنٹ "${storeName}" بن گیا!`);
+    }
+
+    function toggleStoreAccountStatus(storeId) {
+      if (!isCurrentAdmin()) return;
+      const st = store.stores.find(s => s.id === storeId);
+      if (!st) return;
+      st.status = st.status === 'active' ? 'suspended' : 'active';
+      logActivity('STORE_UPDATED', `Store "${st.storeName}" -> ${st.status}`, st.ownerEmail);
+      saveStore();
+      renderAdminPanel();
+    }
+
+    function deleteStoreAccount(storeId) {
+      if (!isCurrentAdmin()) return;
+      const st = store.stores.find(s => s.id === storeId);
+      if (!st) return;
+      const msg = state.language === 'en'
+        ? `Delete store "${st.storeName}"?`
+        : `کیا آپ واقعی سٹور "${st.storeName}" کو حذف کرنا چاہتے ہیں؟`;
+      if (!confirm(msg)) return;
+      store.stores = store.stores.filter(s => s.id !== storeId);
+      if (st.userId && store.users[st.userId]) {
+        store.users[st.userId].storeId = null;
+      }
+      logActivity('STORE_DELETED', `Deleted store "${st.storeName}"`, st.storeCode);
+      saveStore();
+      renderAdminPanel();
+    }
+
+    function shareStoreCredentials(storeId) {
+      const st = store.stores.find(s => s.id === storeId);
+      if (!st) return;
+      const text = state.language === 'en'
+        ? `🏪 Your Store Panel is ready!\nStore: ${st.storeName}\nCode: ${st.storeCode}\nLogin: ${st.ownerEmail}\nLink: ${window.location.href}`
+        : `🏪 آپ کا سٹور پینل تیار ہے!\nسٹور: ${st.storeName}\nکوڈ: ${st.storeCode}\nلاگ ان: ${st.ownerEmail}\nلنک: ${window.location.href}`;
+      if (st.ownerPhone) {
+        const cleanPhone = normalizePhone(st.ownerPhone);
+        const url = cleanPhone ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
+        window.open(url, '_blank');
+      } else {
+        copyText(text, state.language === 'en' ? 'Store details copied!' : 'سٹور کی تفصیلات کاپی ہو گئیں!');
+      }
+    }
+
+    function inspectAdminUser(userId) {
+      inspectedAdminUserId = userId;
+      if (userId) setAdminSubTab('users');
+      renderAdminPanel();
+    }
+
+    function renderAdminPanel() {
+      if (!isCurrentAdmin()) return;
+      const usersList = Object.values(store.users).sort((a, b) => (b.lastLoginAt || 0) - (a.lastLoginAt || 0));
+      document.getElementById('adminStatStores').textContent = store.stores.length;
+      document.getElementById('adminStatUsers').textContent = usersList.length;
+      document.getElementById('adminStatEvents').textContent = store.activityLogs.length;
+
+      const storesListEl = document.getElementById('adminStoresList');
+      if (store.stores.length === 0) {
+        storesListEl.innerHTML = `<div class="empty-state">${escapeHtml(tr('adminNoStores'))}</div>`;
+      } else {
+        storesListEl.innerHTML = store.stores.map(st => {
+          const isActive = st.status === 'active';
+          const linkedUser = st.userId ? store.users[st.userId] : null;
+          const commsCount = linkedUser && linkedUser.data ? (linkedUser.data.committees || []).length : 0;
+          return `
+            <div class="member-item" style="margin-bottom: 12px; border-color: ${isActive ? 'var(--emerald)' : 'var(--danger)'};">
+              <div class="member-top">
+                <div>
+                  <div class="member-name">🏪 ${escapeHtml(st.storeName)}</div>
+                  <div style="font-size: 0.82rem; color: var(--amber); font-weight: 700;" dir="ltr">${escapeHtml(st.storeCode)}</div>
+                  <div style="font-size: 0.8rem; color: var(--muted);" dir="ltr">${escapeHtml(st.ownerEmail)}${st.ownerPhone ? ' • ' + escapeHtml(st.ownerPhone) : ''}</div>
+                  <div style="font-size: 0.78rem; color: var(--text-soft);">${commsCount} ${escapeHtml(tr('statCommittees'))}</div>
+                </div>
+                <span class="badge ${isActive ? 'badge-paid' : 'badge-unpaid'}">${escapeHtml(isActive ? tr('storeStatusActive') : tr('storeStatusSuspended'))}</span>
+              </div>
+              <div class="member-actions">
+                <button type="button" class="btn btn-sm btn-whatsapp" onclick="shareStoreCredentials('${escapeHtml(st.id)}')">${escapeHtml(tr('shareStoreBtn'))}</button>
+                ${linkedUser ? `<button type="button" class="btn btn-sm btn-primary" onclick="inspectAdminUser('${escapeHtml(linkedUser.id)}')">${escapeHtml(tr('adminInspectBtn'))}</button>` : ''}
+                <button type="button" class="btn btn-sm btn-warning" onclick="toggleStoreAccountStatus('${escapeHtml(st.id)}')">${escapeHtml(isActive ? tr('suspendStoreBtn') : tr('activateStoreBtn'))}</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="deleteStoreAccount('${escapeHtml(st.id)}')">${escapeHtml(tr('deleteBtn'))}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const inspectorEl = document.getElementById('adminUserInspector');
+      const usersListEl = document.getElementById('adminUsersList');
+      const activityListEl = document.getElementById('adminActivityList');
+
+      if (inspectedAdminUserId && store.users[inspectedAdminUserId]) {
+        const target = store.users[inspectedAdminUserId];
+        const comms = (target.data && target.data.committees) || [];
+        const userLogs = store.activityLogs.filter(l => l.userId === target.id);
+        inspectorEl.style.display = 'block';
+        usersListEl.style.display = 'none';
+        inspectorEl.innerHTML = `
+          <button type="button" class="btn btn-outline btn-sm" onclick="inspectAdminUser(null)" style="margin-bottom: 12px;">
+            ${escapeHtml(tr('adminBackToUsers'))}
+          </button>
+          <div class="member-item" style="margin-bottom: 14px; border-color: var(--emerald);">
+            <div class="member-top">
+              <div>
+                <div class="member-name">${escapeHtml(target.displayName || target.email)}</div>
+                <div style="font-size: 0.84rem; color: var(--muted);" dir="ltr">${escapeHtml(target.email)}</div>
+                <div style="font-size: 0.78rem; color: var(--emerald);">${escapeHtml(tr('adminLastLogin'))} ${target.lastLoginAt ? formatDate(target.lastLoginAt) : '-'}</div>
+              </div>
+              <span class="badge badge-paid">${comms.length} ${escapeHtml(tr('statCommittees'))}</span>
+            </div>
+          </div>
+          ${comms.map(c => {
+            const totalCollected = (c.receipts || []).reduce((s, r) => s + Number(r.amount || 0), 0);
+            const winners = (c.members || []).filter(m => m.won);
+            return `
+              <div class="member-item" style="margin-bottom: 12px;">
+                <div class="member-top">
+                  <div>
+                    <div class="member-name">${escapeHtml(c.name)}</div>
+                    <div style="font-size: 0.82rem; color: var(--muted);">
+                      ${escapeHtml(formatMoney(c.amount, c.currency))} • ${escapeHtml(c.cycle)} • ${(c.members || []).length} ${escapeHtml(tr('tabMembers'))} • ${(c.receipts || []).length} ${escapeHtml(tr('tabReceipts'))}
+                    </div>
+                    <div style="font-size: 0.82rem; color: #34D399; font-weight: 700;">
+                      ${escapeHtml(formatMoney(totalCollected, c.currency))}
+                    </div>
+                  </div>
+                </div>
+                ${(c.members || []).length > 0 ? `
+                  <div style="font-size: 0.82rem; color: var(--text-soft);">
+                    ${(c.members || []).map(m => `• ${escapeHtml(m.name)} (${m.paid ? '✅' : '⏳'}${m.won ? ' 🏆' : ''})`).join('<br/>')}
+                  </div>
+                ` : ''}
+                ${winners.length > 0 ? `
+                  <div class="winners-pills">
+                    ${winners.map((w, i) => `<span class="winner-pill">${i + 1}. 🏆 ${escapeHtml(w.name)}</span>`).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+          <h3 style="margin: 14px 0 8px; font-size: 1rem;">${escapeHtml(tr('adminUserActivityTitle'))} (${userLogs.length})</h3>
+          ${userLogs.length === 0 ? `<div class="empty-state">${escapeHtml(tr('adminNoActivity'))}</div>` : userLogs.map(a => `
+            <div class="activity-item">
+              <div class="activity-icon">${actionIcon(a.actionType)}</div>
+              <div style="flex: 1;">
+                <div style="font-weight: 700; font-size: 0.9rem;">${escapeHtml(a.summary)}</div>
+                ${a.details ? `<div style="font-size: 0.8rem; color: var(--text-soft);">${escapeHtml(a.details)}</div>` : ''}
+                <div style="font-size: 0.75rem; color: var(--muted);">${formatDate(a.createdAt)}</div>
+              </div>
+            </div>
+          `).join('')}
+        `;
+      } else {
+        inspectorEl.style.display = 'none';
+        usersListEl.style.display = 'block';
+        if (usersList.length === 0) {
+          usersListEl.innerHTML = `<div class="empty-state">${escapeHtml(tr('adminNoUsers'))}</div>`;
+        } else {
+          usersListEl.innerHTML = usersList.map(u => {
+            const comms = (u.data && u.data.committees) || [];
+            const membersCount = comms.reduce((s, c) => s + (c.members || []).length, 0);
+            const isTargetAdmin = String(u.email || '').toLowerCase() === ADMIN_EMAIL;
+            const userStore = u.storeId ? store.stores.find(s => s.id === u.storeId) : null;
+            return `
+              <div class="history-item">
+                <div style="flex: 1;">
+                  <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    <strong class="history-winner-name">${escapeHtml(u.displayName || u.email)}</strong>
+                    ${isTargetAdmin ? `<span class="admin-badge">👑 ${escapeHtml(tr('adminBadgeText'))}</span>` : ''}
+                    ${userStore ? `<span class="admin-badge">🏪 ${escapeHtml(userStore.storeName)}</span>` : ''}
+                  </div>
+                  <div style="font-size: 0.82rem; color: var(--muted);" dir="ltr">${escapeHtml(u.email)}</div>
+                  <div style="font-size: 0.78rem; color: var(--text-soft);">
+                    ${comms.length} ${escapeHtml(tr('statCommittees'))} • ${membersCount} ${escapeHtml(tr('tabMembers'))} • ${escapeHtml(tr('adminLastLogin'))} ${u.lastLoginAt ? formatDate(u.lastLoginAt) : '-'}
+                  </div>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary" onclick="inspectAdminUser('${escapeHtml(u.id)}')">${escapeHtml(tr('adminInspectBtn'))}</button>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      if (store.activityLogs.length === 0) {
+        activityListEl.innerHTML = `<div class="empty-state">${escapeHtml(tr('adminNoActivity'))}</div>`;
+      } else {
+        activityListEl.innerHTML = store.activityLogs.map(a => `
+          <div class="activity-item">
+            <div class="activity-icon">${actionIcon(a.actionType)}</div>
+            <div style="flex: 1;">
+              <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                <strong style="color: #34D399; font-size: 0.85rem;">${escapeHtml(a.userName || a.userEmail)}${a.storeName ? ` • 🏪 ${escapeHtml(a.storeName)}` : ''}</strong>
+                <span style="font-size: 0.74rem; color: var(--muted);" dir="ltr">${escapeHtml(a.userEmail)}</span>
+              </div>
+              <div style="font-weight: 700; font-size: 0.92rem; margin-top: 2px;">${escapeHtml(a.summary)}</div>
+              ${a.details ? `<div style="font-size: 0.82rem; color: var(--text-soft);">${escapeHtml(a.details)}</div>` : ''}
+              <div style="font-size: 0.75rem; color: var(--muted); margin-top: 2px;">${formatDate(a.createdAt)}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderAll() {
+      renderHeaderAndStats();
+      renderCommitteesSettings();
+      renderWinnersSummary();
+      renderMembers();
+      renderDrawHistory();
+      renderReceipts();
+      if (isCurrentAdmin()) renderAdminPanel();
+      drawWheel();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `committee-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (imported && Array.isArray(imported.committees)) {
+            state = imported;
+            saveState();
+            logActivity('BACKUP_IMPORTED', 'Imported JSON backup', `${state.committees.length} committees`);
+            applyLanguageUI();
+            syncSettingsInputs();
+            renderAll();
+          } else if (imported && imported.settings && Array.isArray(imported.members)) {
+            const cId = 'comm_' + uid();
+            state.committees = [{
+              id: cId,
+              name: imported.settings.name || tr('defaultCommitteeName'),
+              amount: Number(imported.settings.amount || 6000),
+              cycle: imported.settings.cycle || tr('defaultCycle'),
+              currency: imported.settings.currency || tr('defaultCurrency'),
+              amountCustomized: true,
+              members: imported.members,
+              drawHistory: imported.drawHistory || [],
+              receipts: imported.receipts || []
+            }];
+            state.activeCommitteeId = cId;
+            saveState();
+            logActivity('BACKUP_IMPORTED', 'Imported legacy backup', state.committees[0].name);
+            syncSettingsInputs();
+            renderAll();
+          }
+        } catch {
+          alert('Invalid backup file');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      const msg = state.language === 'en'
+        ? 'Warning: Delete all committees, members, draws, and receipts?'
+        : 'خبردار! تمام کمیٹیاں، ممبرز، رسیدیں اور ہسٹری مستقل طور پر حذف ہو جائیں گی۔ جاری رکھیں؟';
+      if (!confirm(msg)) return;
+      state = makeDefaultState(state.language);
+      saveState();
+      logActivity('DATA_RESET', 'Reset all committees and data');
+      syncSettingsInputs();
+      renderAll();
+    }
+
+    // Boot
+    applyLanguageUI();
+    if (activeUserId && store.users[activeUserId]) {
+      enterApp();
+    } else {
+      document.getElementById('authGate').style.display = 'flex';
+      renderAuthGate();
+    }
+  </script>
+</body>
+</html>

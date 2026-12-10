@@ -1,0 +1,179 @@
+{
+  "entities": {
+    "UserPrefs": {
+      "title": "UserPrefs",
+      "description": "Per-user profile, login metadata, language, active committee ID, assigned store, and receipt sequence.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "language": { "type": "string", "enum": ["ur", "en"] },
+        "activeCommitteeId": { "type": "string" },
+        "assignedStoreId": { "type": "string" },
+        "assignedStoreName": { "type": "string" },
+        "receiptSeq": { "type": "integer" },
+        "lastLoginAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "language", "receiptSeq", "createdAt", "updatedAt"]
+    },
+    "StoreAccount": {
+      "title": "StoreAccount",
+      "description": "A Store Panel account created and issued by the Admin for a store owner.",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string" },
+        "storeCode": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "ownerEmail": { "type": "string" },
+        "ownerPhone": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "createdByUid": { "type": "string" },
+        "claimedByUid": { "type": "string" },
+        "claimedByEmail": { "type": "string" },
+        "lastActiveAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["storeName", "storeCode", "ownerName", "ownerEmail", "ownerPhone", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "StoreCodeLookup": {
+      "title": "StoreCodeLookup",
+      "description": "Non-PII store access code lookup document used to claim a store panel.",
+      "type": "object",
+      "properties": {
+        "storeId": { "type": "string" },
+        "storeName": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "claimedByUid": { "type": "string" },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["storeId", "storeName", "status", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "Committee": {
+      "title": "Committee",
+      "description": "A savings committee created by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "monthlyAmount": { "type": "integer" },
+        "cycleLabel": { "type": "string" },
+        "currency": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "name", "monthlyAmount", "cycleLabel", "currency", "createdAt", "updatedAt"]
+    },
+    "Member": {
+      "title": "Member",
+      "description": "A member belonging to a specific committee.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "committeeId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "paid": { "type": "boolean" },
+        "won": { "type": "boolean" },
+        "lastReceiptId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "committeeId", "name", "phone", "paid", "won", "createdAt", "updatedAt"]
+    },
+    "DrawHistory": {
+      "title": "DrawHistory",
+      "description": "Spin wheel draw result record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "committeeId": { "type": "string" },
+        "roundNumber": { "type": "integer" },
+        "memberId": { "type": "string" },
+        "memberName": { "type": "string" },
+        "committeeName": { "type": "string" },
+        "cycleLabel": { "type": "string" },
+        "poolAmount": { "type": "integer" },
+        "currency": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "committeeId", "roundNumber", "memberId", "memberName", "committeeName", "cycleLabel", "poolAmount", "currency", "createdAt"]
+    },
+    "Receipt": {
+      "title": "Receipt",
+      "description": "Payment receipt generated when a member installment is marked paid.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "committeeId": { "type": "string" },
+        "receiptNumber": { "type": "string" },
+        "memberId": { "type": "string" },
+        "memberName": { "type": "string" },
+        "committeeName": { "type": "string" },
+        "cycleLabel": { "type": "string" },
+        "amount": { "type": "integer" },
+        "currency": { "type": "string" },
+        "statusText": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "committeeId", "receiptNumber", "memberId", "memberName", "committeeName", "cycleLabel", "amount", "currency", "statusText", "createdAt", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable activity audit trail for Admin monitoring across users and store panels.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "userName": { "type": "string" },
+        "storeId": { "type": "string" },
+        "storeName": { "type": "string" },
+        "actionType": { "type": "string" },
+        "summary": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "userEmail", "userName", "actionType", "summary", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrefs" },
+      "description": "User preferences, login metadata, and active committee selection."
+    },
+    "/users/{userId}/committees/{committeeId}": {
+      "schema": { "$ref": "#/entities/Committee" },
+      "description": "User-owned committees."
+    },
+    "/users/{userId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/Member" },
+      "description": "Members belonging to the user's committees."
+    },
+    "/users/{userId}/draws/{drawId}": {
+      "schema": { "$ref": "#/entities/DrawHistory" },
+      "description": "Spin wheel draw history entries."
+    },
+    "/users/{userId}/receipts/{receiptId}": {
+      "schema": { "$ref": "#/entities/Receipt" },
+      "description": "Payment receipts issued by the user."
+    },
+    "/stores/{storeId}": {
+      "schema": { "$ref": "#/entities/StoreAccount" },
+      "description": "Store panel accounts created and managed by the Admin."
+    },
+    "/storeCodes/{storeCode}": {
+      "schema": { "$ref": "#/entities/StoreCodeLookup" },
+      "description": "Non-PII store access code lookup records."
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Global user & store activity timeline monitored by the Admin."
+    }
+  }
+}

@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">کمیٹی مینیجر</string>
+    <string name="tab_wheel">اسپن ویل</string>
+    <string name="tab_members">ممبرز</string>
+    <string name="tab_receipts">رسیدیں</string>
+    <string name="tab_settings">سیٹنگز</string>
+</resources>

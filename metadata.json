@@ -1,0 +1,6 @@
+{
+  "name": "کمیٹی مینیجر",
+  "description": "اردو کمیٹی مینیجر - ممبرز، اسپن ویل ڈرا، واٹس ایپ یاد دہانی اور ادائیگی کی رسیدوں کے لیے",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,318 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email == 'drbilalsajidbhutta@gmail.com';
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserPrefs(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+             (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120)) &&
+             data.language in ['ur', 'en'] &&
+             (!('activeCommitteeId' in data) || (data.activeCommitteeId is string && data.activeCommitteeId.size() <= 128)) &&
+             (!('assignedStoreId' in data) || data.assignedStoreId == null || (data.assignedStoreId is string && data.assignedStoreId.size() <= 128)) &&
+             (!('assignedStoreName' in data) || data.assignedStoreName == null || (data.assignedStoreName is string && data.assignedStoreName.size() <= 100)) &&
+             data.receiptSeq is int && data.receiptSeq >= 1 &&
+             (!('lastLoginAt' in data) || (data.lastLoginAt is timestamp && data.lastLoginAt <= request.time)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStoreAccount(data) {
+      return data.storeName is string && data.storeName.size() >= 1 && data.storeName.size() <= 100 &&
+             data.storeCode is string && isValidId(data.storeCode) && data.storeCode.size() >= 4 && data.storeCode.size() <= 32 &&
+             data.ownerName is string && data.ownerName.size() <= 100 &&
+             data.ownerEmail is string && data.ownerEmail.size() <= 160 &&
+             data.ownerPhone is string && data.ownerPhone.size() <= 30 &&
+             data.status in ['active', 'suspended'] &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+             (!('claimedByUid' in data) || data.claimedByUid == null || (data.claimedByUid is string && data.claimedByUid.size() <= 128)) &&
+             (!('claimedByEmail' in data) || data.claimedByEmail == null || (data.claimedByEmail is string && data.claimedByEmail.size() <= 160)) &&
+             (!('lastActiveAt' in data) || data.lastActiveAt == null || (data.lastActiveAt is timestamp && data.lastActiveAt <= request.time)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStoreCodeLookup(data) {
+      return data.storeId is string && isValidId(data.storeId) &&
+             data.storeName is string && data.storeName.size() >= 1 && data.storeName.size() <= 100 &&
+             data.status in ['active', 'suspended'] &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+             (!('claimedByUid' in data) || data.claimedByUid == null || (data.claimedByUid is string && data.claimedByUid.size() <= 128)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCommittee(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.monthlyAmount is int && data.monthlyAmount >= 1 &&
+             data.cycleLabel is string && data.cycleLabel.size() >= 1 && data.cycleLabel.size() <= 80 &&
+             data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 20 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMember(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.committeeId is string && data.committeeId.size() >= 1 && data.committeeId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.phone is string && data.phone.size() <= 30 &&
+             data.paid is bool &&
+             data.won is bool &&
+             (!('lastReceiptId' in data) || data.lastReceiptId == null || (data.lastReceiptId is string && data.lastReceiptId.size() <= 128)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDraw(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.committeeId is string && data.committeeId.size() >= 1 && data.committeeId.size() <= 128 &&
+             data.roundNumber is int && data.roundNumber >= 1 &&
+             data.memberId is string && data.memberId.size() >= 1 && data.memberId.size() <= 128 &&
+             data.memberName is string && data.memberName.size() >= 1 && data.memberName.size() <= 100 &&
+             data.committeeName is string && data.committeeName.size() >= 1 && data.committeeName.size() <= 100 &&
+             data.cycleLabel is string && data.cycleLabel.size() >= 1 && data.cycleLabel.size() <= 80 &&
+             data.poolAmount is int && data.poolAmount >= 0 &&
+             data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 20 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidReceipt(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.committeeId is string && data.committeeId.size() >= 1 && data.committeeId.size() <= 128 &&
+             data.receiptNumber is string && data.receiptNumber.size() >= 1 && data.receiptNumber.size() <= 40 &&
+             data.memberId is string && data.memberId.size() >= 1 && data.memberId.size() <= 128 &&
+             data.memberName is string && data.memberName.size() >= 1 && data.memberName.size() <= 100 &&
+             data.committeeName is string && data.committeeName.size() >= 1 && data.committeeName.size() <= 100 &&
+             data.cycleLabel is string && data.cycleLabel.size() >= 1 && data.cycleLabel.size() <= 80 &&
+             data.amount is int && data.amount >= 1 &&
+             data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 20 &&
+             data.statusText is string && data.statusText.size() >= 1 && data.statusText.size() <= 40 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidActivityLog(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.userEmail is string && data.userEmail.size() <= 160 &&
+             data.userName is string && data.userName.size() <= 120 &&
+             (!('storeId' in data) || data.storeId == null || (data.storeId is string && data.storeId.size() <= 128)) &&
+             (!('storeName' in data) || data.storeName == null || (data.storeName is string && data.storeName.size() <= 100)) &&
+             data.actionType is string && data.actionType.size() >= 1 && data.actionType.size() <= 50 &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 240 &&
+             data.details is string && data.details.size() <= 300 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if (isOwner(userId) || isAdmin()) && isValidId(userId);
+      allow list: if isAdmin();
+
+      allow create: if isOwner(userId) && isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'language', 'receiptSeq', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'email', 'displayName', 'language', 'activeCommitteeId', 'assignedStoreId', 'assignedStoreName', 'receiptSeq', 'lastLoginAt', 'createdAt', 'updatedAt']) &&
+                       isValidUserPrefs(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(userId) &&
+                       isValidUserPrefs(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'language', 'activeCommitteeId', 'assignedStoreId', 'assignedStoreName', 'receiptSeq', 'lastLoginAt', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /committees/{committeeId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(committeeId);
+        allow list: if isOwner(userId) || isAdmin();
+
+        allow create: if isOwner(userId) && isValidId(committeeId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'monthlyAmount', 'cycleLabel', 'currency', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'monthlyAmount', 'cycleLabel', 'currency', 'createdAt', 'updatedAt']) &&
+                         isValidCommittee(incoming(), userId);
+
+        allow update: if isOwner(userId) && isValidId(committeeId) &&
+                         isValidCommittee(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'monthlyAmount', 'cycleLabel', 'currency', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(committeeId);
+      }
+
+      match /members/{memberId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(memberId);
+        allow list: if isOwner(userId) || isAdmin();
+
+        allow create: if isOwner(userId) && isValidId(memberId) &&
+                         incoming().keys().hasAll(['userId', 'committeeId', 'name', 'phone', 'paid', 'won', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'committeeId', 'name', 'phone', 'paid', 'won', 'lastReceiptId', 'createdAt', 'updatedAt']) &&
+                         isValidMember(incoming(), userId);
+
+        allow update: if isOwner(userId) && isValidId(memberId) &&
+                         isValidMember(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().committeeId == existing().committeeId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'paid', 'won', 'lastReceiptId', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(memberId);
+      }
+
+      match /draws/{drawId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(drawId);
+        allow list: if isOwner(userId) || isAdmin();
+
+        allow create: if isOwner(userId) && isValidId(drawId) &&
+                         incoming().keys().hasAll(['userId', 'committeeId', 'roundNumber', 'memberId', 'memberName', 'committeeName', 'cycleLabel', 'poolAmount', 'currency', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'committeeId', 'roundNumber', 'memberId', 'memberName', 'committeeName', 'cycleLabel', 'poolAmount', 'currency', 'createdAt']) &&
+                         isValidDraw(incoming(), userId);
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(drawId);
+      }
+
+      match /receipts/{receiptId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(receiptId);
+        allow list: if isOwner(userId) || isAdmin();
+
+        allow create: if isOwner(userId) && isValidId(receiptId) &&
+                         incoming().keys().hasAll(['userId', 'committeeId', 'receiptNumber', 'memberId', 'memberName', 'committeeName', 'cycleLabel', 'amount', 'currency', 'statusText', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'committeeId', 'receiptNumber', 'memberId', 'memberName', 'committeeName', 'cycleLabel', 'amount', 'currency', 'statusText', 'createdAt', 'updatedAt']) &&
+                         isValidReceipt(incoming(), userId);
+
+        allow update: if isOwner(userId) && isValidId(receiptId) &&
+                         isValidReceipt(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().committeeId == existing().committeeId &&
+                         incoming().receiptNumber == existing().receiptNumber &&
+                         incoming().memberId == existing().memberId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['memberName', 'committeeName', 'cycleLabel', 'amount', 'currency', 'statusText', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(receiptId);
+      }
+    }
+
+    match /stores/{storeId} {
+      allow get: if isValidId(storeId) && (
+        isAdmin() ||
+        (isSignedIn() && (
+          ('claimedByUid' in existing() && existing().claimedByUid == request.auth.uid) ||
+          (request.auth.token.email_verified == true && existing().ownerEmail != '' && existing().ownerEmail == request.auth.token.email)
+        ))
+      );
+
+      allow list: if isAdmin() || (
+        isSignedIn() && (
+          ('claimedByUid' in resource.data && resource.data.claimedByUid == request.auth.uid) ||
+          (request.auth.token.email_verified == true && resource.data.ownerEmail != '' && resource.data.ownerEmail == request.auth.token.email)
+        )
+      );
+
+      allow create: if isAdmin() && isValidId(storeId) &&
+                       incoming().keys().hasAll(['storeName', 'storeCode', 'ownerName', 'ownerEmail', 'ownerPhone', 'status', 'createdByUid', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['storeName', 'storeCode', 'ownerName', 'ownerEmail', 'ownerPhone', 'status', 'createdByUid', 'claimedByUid', 'claimedByEmail', 'lastActiveAt', 'createdAt', 'updatedAt']) &&
+                       incoming().createdByUid == request.auth.uid &&
+                       (!('claimedByUid' in incoming()) || incoming().claimedByUid == null) &&
+                       isValidStoreAccount(incoming());
+
+      allow update: if isSignedIn() && isValidId(storeId) && isValidStoreAccount(incoming()) && (
+        (isAdmin() &&
+         incoming().createdByUid == existing().createdByUid &&
+         incoming().storeCode == existing().storeCode &&
+         incoming().createdAt == existing().createdAt &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['storeName', 'ownerName', 'ownerEmail', 'ownerPhone', 'status', 'updatedAt'])) ||
+        (existing().status == 'active' &&
+         (!('claimedByUid' in existing()) || existing().claimedByUid == null) &&
+         incoming().claimedByUid == request.auth.uid &&
+         incoming().createdByUid == existing().createdByUid &&
+         incoming().storeCode == existing().storeCode &&
+         incoming().createdAt == existing().createdAt &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['claimedByUid', 'claimedByEmail', 'lastActiveAt', 'updatedAt']) &&
+         (
+           (existing().ownerEmail != '' && request.auth.token.email_verified == true && existing().ownerEmail == request.auth.token.email) ||
+           (existing().ownerEmail == '' && getAfter(/databases/$(database)/documents/storeCodes/$(existing().storeCode)).data.claimedByUid == request.auth.uid)
+         )) ||
+        (('claimedByUid' in existing() && existing().claimedByUid == request.auth.uid) &&
+         incoming().createdByUid == existing().createdByUid &&
+         incoming().storeCode == existing().storeCode &&
+         incoming().createdAt == existing().createdAt &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['lastActiveAt', 'updatedAt']))
+      );
+
+      allow delete: if isAdmin() && isValidId(storeId);
+    }
+
+    match /storeCodes/{storeCode} {
+      allow get: if isSignedIn() && isValidId(storeCode);
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() && isValidId(storeCode) &&
+                       incoming().keys().hasAll(['storeId', 'storeName', 'status', 'createdByUid', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['storeId', 'storeName', 'status', 'claimedByUid', 'createdByUid', 'createdAt', 'updatedAt']) &&
+                       incoming().createdByUid == request.auth.uid &&
+                       (!('claimedByUid' in incoming()) || incoming().claimedByUid == null) &&
+                       isValidStoreCodeLookup(incoming());
+
+      allow update: if isSignedIn() && isValidId(storeCode) && isValidStoreCodeLookup(incoming()) && (
+        (isAdmin() &&
+         incoming().storeId == existing().storeId &&
+         incoming().createdByUid == existing().createdByUid &&
+         incoming().createdAt == existing().createdAt &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['storeName', 'status', 'updatedAt'])) ||
+        (existing().status == 'active' &&
+         (!('claimedByUid' in existing()) || existing().claimedByUid == null) &&
+         incoming().claimedByUid == request.auth.uid &&
+         incoming().storeId == existing().storeId &&
+         incoming().createdByUid == existing().createdByUid &&
+         incoming().createdAt == existing().createdAt &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['claimedByUid', 'updatedAt']))
+      );
+
+      allow delete: if isAdmin() && isValidId(storeCode);
+    }
+
+    match /activityLogs/{logId} {
+      allow get: if isValidId(logId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+
+      allow create: if isSignedIn() && isValidId(logId) &&
+                       incoming().keys().hasAll(['userId', 'userEmail', 'userName', 'actionType', 'summary', 'details', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'userEmail', 'userName', 'storeId', 'storeName', 'actionType', 'summary', 'details', 'createdAt']) &&
+                       isValidActivityLog(incoming());
+
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(logId);
+    }
+  }
+}
