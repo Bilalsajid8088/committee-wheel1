@@ -10,6 +10,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,16 +34,22 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.Casino
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Print
+import androidx.compose.material.icons.rounded.ReceiptLong
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -70,8 +78,11 @@ import androidx.core.content.res.ResourcesCompat
 import com.example.R
 import com.example.data.remote.DrawHistory
 import com.example.data.remote.Member
+import com.example.data.remote.effectiveReceiptNumber
+import com.example.data.remote.toPayoutReceipt
 import com.example.ui.CommitteeUiState
 import com.example.ui.i18n.AppStrings
+import com.example.ui.theme.DangerRed
 import com.example.ui.theme.EmeraldContainer
 import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.GoldContainer
@@ -79,11 +90,15 @@ import com.example.ui.theme.GoldOnSecondary
 import com.example.ui.theme.GoldSecondary
 import com.example.ui.theme.OnEmeraldContainer
 import com.example.ui.theme.OnGoldContainer
+import com.example.ui.theme.OutlineStone
 import com.example.ui.theme.SlateBorder
 import com.example.ui.theme.SlateSurfaceAlt
 import com.example.ui.theme.SlateSurfaceElevated
+import com.example.ui.theme.SuccessGreen
 import com.example.ui.theme.TextLight
 import com.example.ui.theme.TextSoft
+import com.example.ui.theme.WarningAmber
+import com.example.ui.theme.WhatsAppGreen
 import com.example.ui.utils.PlatformActions
 import kotlinx.coroutines.launch
 import kotlin.math.cos
@@ -109,8 +124,10 @@ fun SpinWheelScreen(
     state: CommitteeUiState,
     strings: AppStrings,
     onWinnerSelected: (Member) -> Unit,
-    onUndoDraw: (DrawHistory) -> Unit
+    onUndoDraw: (DrawHistory) -> Unit,
+    onOpenPayoutReceipt: (DrawHistory) -> Unit
 ) {
+    val context = LocalContext.current
     val eligible = state.eligibleForWheel
     val rotationAnim = remember { Animatable(0f) }
     var isSpinning by remember { mutableStateOf(false) }
@@ -122,6 +139,43 @@ fun SpinWheelScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        item {
+            val currency = state.activeCommittee.currency
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, SlateBorder),
+                shape = RoundedCornerShape(18.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    PotStatBox(
+                        label = strings.monthlyPotLabel,
+                        value = PlatformActions.formatAmount(state.activeMonthlyPot, currency),
+                        sub = "${state.members.size} × ${PlatformActions.formatAmount(state.activeCommittee.monthlyAmount, currency)}",
+                        accent = EmeraldPrimary,
+                        modifier = Modifier.weight(1f)
+                    )
+                    PotStatBox(
+                        label = strings.totalDisbursedMinusLabel,
+                        value = "-${PlatformActions.formatAmount(state.activeTotalDisbursed, currency)}",
+                        sub = "${state.drawHistory.size} ${strings.drawsCountSuffix}",
+                        accent = if (state.activeTotalDisbursed > 0L) DangerRed else GoldSecondary,
+                        modifier = Modifier.weight(1f)
+                    )
+                    PotStatBox(
+                        label = strings.netBalanceLabel,
+                        value = PlatformActions.formatSignedAmount(state.activeNetBalance, currency),
+                        sub = "${strings.grossCollectedLabel}: ${PlatformActions.formatAmount(state.activeAllTimeCollected, currency)}",
+                        accent = if (state.activeNetBalance < 0L) WarningAmber else SuccessGreen,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -175,12 +229,13 @@ fun SpinWheelScreen(
 
                     Button(
                         onClick = {
-                            if (isSpinning || eligible.isEmpty()) return@Button
+                            val spinPool = eligible.toList()
+                            if (isSpinning || spinPool.isEmpty()) return@Button
                             isSpinning = true
                             scope.launch {
                                 try {
-                                    val winnerIdx = Random.nextInt(eligible.size)
-                                    val sweep = 360f / eligible.size
+                                    val winnerIdx = Random.nextInt(spinPool.size)
+                                    val sweep = 360f / spinPool.size
                                     val jitter = (Random.nextFloat() - 0.5f) * sweep * 0.55f
                                     val targetMod = ((270f - (winnerIdx * sweep + sweep / 2f + jitter)) % 360f + 360f) % 360f
                                     val currentMod = ((rotationAnim.value % 360f) + 360f) % 360f
@@ -195,7 +250,7 @@ fun SpinWheelScreen(
                                             easing = CubicBezierEasing(0.12f, 0.88f, 0.16f, 1f)
                                         )
                                     )
-                                    onWinnerSelected(eligible[winnerIdx])
+                                    onWinnerSelected(spinPool[winnerIdx])
                                 } finally {
                                     isSpinning = false
                                 }
@@ -225,6 +280,9 @@ fun SpinWheelScreen(
                         enter = fadeIn() + expandVertically() + scaleIn(initialScale = 0.92f)
                     ) {
                         state.lastWinnerDraw?.let { draw ->
+                            val payoutReceipt = remember(draw, strings.langCode) {
+                                draw.toPayoutReceipt(strings.langCode)
+                            }
                             Surface(
                                 color = GoldContainer,
                                 shape = RoundedCornerShape(18.dp),
@@ -235,7 +293,8 @@ fun SpinWheelScreen(
                             ) {
                                 Column(
                                     modifier = Modifier.padding(16.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Icon(
@@ -250,7 +309,6 @@ fun SpinWheelScreen(
                                             color = OnGoldContainer
                                         )
                                     }
-                                    Spacer(modifier = Modifier.height(4.dp))
                                     Text(
                                         text = draw.memberName,
                                         style = MaterialTheme.typography.headlineMedium,
@@ -258,11 +316,113 @@ fun SpinWheelScreen(
                                         textAlign = TextAlign.Center
                                     )
                                     Text(
-                                        text = "${strings.drawWord} #${draw.roundNumber} • ${strings.totalPool}: ${PlatformActions.formatAmount(draw.poolAmount, draw.currency)}",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = TextSoft,
+                                        text = "${strings.totalWonPrefix} ${PlatformActions.formatAmount(draw.poolAmount, draw.currency)} (${strings.drawWord} #${draw.roundNumber})",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = GoldSecondary,
                                         textAlign = TextAlign.Center
                                     )
+                                    Text(
+                                        text = "${strings.payoutMinusNotePrefix} -${PlatformActions.formatAmount(draw.poolAmount, draw.currency)}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = DangerRed,
+                                        textAlign = TextAlign.Center
+                                    )
+
+                                    // Embedded Winner Payout Receipt shown immediately alongside announcement
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .background(Color(0xFFFFFBEB), RoundedCornerShape(14.dp))
+                                            .border(1.5.dp, Color(0xFFD97706), RoundedCornerShape(14.dp))
+                                            .padding(12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Text(
+                                            text = "🧾 ${strings.officialPayoutReceiptSub}",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(0xFF78350F),
+                                            textAlign = TextAlign.Center,
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                        HorizontalDivider(color = OutlineStone)
+                                        InlineReceiptRow(strings.receiptNoLabel, payoutReceipt.receiptNumber)
+                                        InlineReceiptRow(strings.receiptMemberLabel, payoutReceipt.memberName)
+                                        InlineReceiptRow(strings.receiptCommitteeLabel, payoutReceipt.committeeName)
+                                        InlineReceiptRow(strings.receiptCycleLabel, payoutReceipt.cycleLabel)
+                                        InlineReceiptRow(
+                                            label = strings.receiptWonAmountLabel,
+                                            value = PlatformActions.formatAmount(payoutReceipt.amount, payoutReceipt.currency),
+                                            valueColor = Color(0xFFB45309)
+                                        )
+                                        InlineReceiptRow(
+                                            label = strings.receiptStatusLabel,
+                                            value = payoutReceipt.statusText,
+                                            valueColor = Color(0xFF047857)
+                                        )
+                                    }
+
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Button(
+                                            onClick = { onOpenPayoutReceipt(draw) },
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = GoldSecondary,
+                                                contentColor = GoldOnSecondary
+                                            ),
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                        ) {
+                                            Icon(Icons.Rounded.ReceiptLong, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Text(strings.payoutReceiptBtn)
+                                        }
+                                        OutlinedButton(
+                                            onClick = { PlatformActions.printReceiptPdf(context, payoutReceipt, strings) },
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                        ) {
+                                            Icon(Icons.Rounded.Print, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Text(strings.printPdfBtn)
+                                        }
+                                        OutlinedButton(
+                                            onClick = {
+                                                PlatformActions.copyToClipboard(
+                                                    context = context,
+                                                    label = "Payout Receipt",
+                                                    text = PlatformActions.buildReceiptText(payoutReceipt, strings.langCode),
+                                                    toastMessage = strings.receiptCopiedToast
+                                                )
+                                            },
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                        ) {
+                                            Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Text(strings.copyBtn)
+                                        }
+                                        Button(
+                                            onClick = {
+                                                PlatformActions.sharePlainText(
+                                                    context,
+                                                    strings.officialPayoutReceiptSub,
+                                                    PlatformActions.buildReceiptText(payoutReceipt, strings.langCode)
+                                                )
+                                            },
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = WhatsAppGreen,
+                                                contentColor = Color.White
+                                            ),
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                        ) {
+                                            Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Text(strings.whatsappBtn)
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -310,6 +470,12 @@ fun SpinWheelScreen(
                         }
                     }
 
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = strings.wheelRemovedNotice,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                     Spacer(modifier = Modifier.height(10.dp))
 
                     if (state.activeWinners.isEmpty()) {
@@ -319,22 +485,73 @@ fun SpinWheelScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     } else {
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             state.activeWinners.forEachIndexed { idx, winner ->
+                                val ledger = state.ledgerFor(winner)
+                                val currency = state.activeCommittee.currency
                                 Surface(
                                     color = GoldContainer,
                                     border = BorderStroke(1.dp, GoldSecondary.copy(alpha = 0.6f)),
-                                    shape = RoundedCornerShape(12.dp)
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Text(
-                                        text = "${idx + 1}. 🏆 ${winner.name}",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = OnGoldContainer,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                                    )
+                                    Column(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                text = "${idx + 1}. 🏆 ${winner.name}",
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = OnGoldContainer,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                            Text(
+                                                text = if (winner.paid) strings.thisMonthPaidShort else strings.thisMonthDueShort,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (winner.paid) SuccessGreen else WarningAmber
+                                            )
+                                        }
+                                        ledger.wonDraw?.let { draw ->
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(
+                                                    text = "${strings.totalWonPrefix} ${PlatformActions.formatAmount(ledger.totalWonAmount, currency)}",
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = GoldSecondary
+                                                )
+                                                OutlinedButton(
+                                                    onClick = { onOpenPayoutReceipt(draw) },
+                                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                                                    border = BorderStroke(1.dp, GoldSecondary.copy(alpha = 0.7f)),
+                                                    modifier = Modifier.height(30.dp)
+                                                ) {
+                                                    Icon(Icons.Rounded.ReceiptLong, contentDescription = null, tint = OnGoldContainer, modifier = Modifier.size(14.dp))
+                                                    Spacer(modifier = Modifier.width(4.dp))
+                                                    Text(
+                                                        text = "${strings.payoutReceiptBtn} (${draw.effectiveReceiptNumber()})",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = OnGoldContainer,
+                                                        fontWeight = FontWeight.Bold
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        Text(
+                                            text = "${strings.fullTermPaidLabel} ${PlatformActions.formatAmount(ledger.totalPaidAllTime, currency)} / ${PlatformActions.formatAmount(ledger.fullTermTarget, currency)} (${ledger.monthsPaidCount}/${ledger.totalMonths} ${strings.monthsSuffix}) • ${strings.fullTermRemainingLabel} ${PlatformActions.formatAmount(ledger.remainingBalance, currency)}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = OnGoldContainer.copy(alpha = 0.85f)
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -402,14 +619,21 @@ fun SpinWheelScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "🏆 ${draw.memberName}",
+                                text = "🏆 ${draw.memberName} • ${PlatformActions.formatAmount(draw.poolAmount, draw.currency)}",
                                 style = MaterialTheme.typography.titleLarge,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "${strings.drawWord} #${draw.roundNumber} • ${draw.cycleLabel} • ${PlatformActions.formatDate(draw.createdAt, strings.langCode)}",
+                                text = "${draw.effectiveReceiptNumber()} • ${strings.drawWord} #${draw.roundNumber} • ${draw.cycleLabel} • ${PlatformActions.formatDate(draw.createdAt, strings.langCode)}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        IconButton(onClick = { onOpenPayoutReceipt(draw) }) {
+                            Icon(
+                                Icons.Rounded.ReceiptLong,
+                                contentDescription = strings.payoutReceiptBtn,
+                                tint = GoldSecondary
                             )
                         }
                         IconButton(onClick = { drawToUndo = draw }) {
@@ -442,6 +666,68 @@ fun SpinWheelScreen(
                     Text(strings.cancel)
                 }
             }
+        )
+    }
+}
+
+@Composable
+private fun PotStatBox(
+    label: String,
+    value: String,
+    sub: String,
+    accent: Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+        shape = RoundedCornerShape(12.dp),
+        modifier = modifier
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = accent,
+                maxLines = 1
+            )
+            Text(
+                text = sub,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+private fun InlineReceiptRow(
+    label: String,
+    value: String,
+    valueColor: Color = Color(0xFF0F172A)
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = Color(0xFF5A6860)
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            color = valueColor
         )
     }
 }

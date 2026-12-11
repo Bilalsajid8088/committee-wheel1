@@ -12,6 +12,7 @@ import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import com.example.data.remote.Receipt
+import com.example.data.remote.isPayoutReceipt
 import com.example.ui.i18n.AppStrings
 import com.example.ui.i18n.stringsFor
 import com.google.firebase.Timestamp
@@ -20,12 +21,18 @@ import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.abs
 
 object PlatformActions {
 
     fun formatAmount(amount: Long, currency: String): String {
         val formatted = NumberFormat.getNumberInstance(Locale.US).format(amount)
         return "$formatted $currency"
+    }
+
+    fun formatSignedAmount(amount: Long, currency: String): String {
+        val absFormatted = NumberFormat.getNumberInstance(Locale.US).format(abs(amount))
+        return if (amount < 0L) "-$absFormatted $currency" else "$absFormatted $currency"
     }
 
     fun formatDate(timestamp: Timestamp?, language: String = "ur"): String {
@@ -89,9 +96,37 @@ object PlatformActions {
         cycleLabel: String,
         amount: Long,
         currency: String,
-        language: String
+        language: String,
+        isWinner: Boolean = false,
+        totalMonths: Int = 12,
+        totalPaidAllTime: Long = 0L,
+        fullTermTarget: Long = 0L,
+        remainingTermBalance: Long = 0L,
+        monthsPaidCount: Int = 0
     ): String {
         val amtText = formatAmount(amount, currency)
+        if (isWinner && fullTermTarget > 0L) {
+            val paidStr = formatAmount(totalPaidAllTime, currency)
+            val totalStr = formatAmount(fullTermTarget, currency)
+            val remStr = formatAmount(remainingTermBalance, currency)
+            return if (language == "en") {
+                """
+                    Assalam-o-Alaikum $memberName,
+                    Your committee "$committeeName" draw has already completed, and per the $totalMonths-month committee schedule your installment for $cycleLabel ($amtText) is due.
+                    • Total Paid So Far: $paidStr / $totalStr ($monthsPaidCount/$totalMonths months)
+                    • Remaining Committee Balance: $remStr
+                    Please submit this month's installment on time. Thank you!
+                """.trimIndent()
+            } else {
+                """
+                    السلام علیکم $memberName!
+                    آپ کی کمیٹی "$committeeName" نکل چکی ہے، تاہم $totalMonths ماہ کی کمیٹی کے مطابق اس ماہ ($cycleLabel) کی قسط $amtText جمع کروانا ضروری ہے۔
+                    • اب تک کل جمع: $paidStr / $totalStr ($monthsPaidCount/$totalMonths ماہ)
+                    • کل باقی حساب: $remStr
+                    براہِ کرم اس ماہ کی قسط بروقت جمع کروا دیں۔ شکریہ!
+                """.trimIndent()
+            }
+        }
         return if (language == "en") {
             """
                 Assalam-o-Alaikum $memberName,
@@ -107,22 +142,71 @@ object PlatformActions {
         }
     }
 
+    fun buildDailyReminderMessage(
+        memberName: String,
+        committeeName: String,
+        cycleLabel: String,
+        dailyAmount: Long,
+        dailyPaidTotal: Long,
+        monthlyTarget: Long,
+        currency: String,
+        language: String
+    ): String {
+        val dailyStr = formatAmount(dailyAmount, currency)
+        val paidStr = formatAmount(dailyPaidTotal, currency)
+        val targetStr = formatAmount(monthlyTarget, currency)
+        val remainingStr = formatAmount((monthlyTarget - dailyPaidTotal).coerceAtLeast(0L), currency)
+        return if (language == "en") {
+            """
+                Assalam-o-Alaikum $memberName,
+                Daily reminder for "$committeeName" ($cycleLabel):
+                • Daily Installment: $dailyStr
+                • Total Paid So Far: $paidStr / $targetStr
+                • Remaining: $remainingStr
+                Please submit today's installment. Thank you!
+            """.trimIndent()
+        } else {
+            """
+                السلام علیکم $memberName!
+                ڈیلی کمیٹی "$committeeName" ($cycleLabel) کی یاد دہانی:
+                • روزانہ قسط: $dailyStr
+                • اب تک کل جمع: $paidStr / $targetStr
+                • باقی رقم: $remainingStr
+                براہِ کرم آج کی قسط جمع کروا دیں۔ شکریہ!
+            """.trimIndent()
+        }
+    }
+
     fun buildReceiptText(receipt: Receipt, language: String): String {
         val s = stringsFor(language)
+        val isPayout = receipt.isPayoutReceipt()
+        val header = if (isPayout) "🏆 ${s.officialPayoutReceiptSub}" else "🧾 ${s.receiptDialogTitle}"
+        val amountLabel = if (isPayout) s.receiptWonAmountLabel else s.receiptAmountLabel
+        val minusLine = if (isPayout) "\n${s.payoutMinusNotePrefix} -${formatAmount(receipt.amount, receipt.currency)}" else ""
         return """
-            🧾 ${s.receiptDialogTitle}
+            $header
             ${s.receiptCommitteeLabel} ${receipt.committeeName}
             ${s.receiptNoLabel} ${receipt.receiptNumber}
             ${s.receiptDateLabel} ${formatDate(receipt.createdAt, language)}
             ${s.receiptMemberLabel} ${receipt.memberName}
             ${s.receiptCycleLabel} ${receipt.cycleLabel}
-            ${s.receiptAmountLabel} ${formatAmount(receipt.amount, receipt.currency)}
-            ${s.receiptStatusLabel} ✅ ${receipt.statusText}
+            $amountLabel ${formatAmount(receipt.amount, receipt.currency)}
+            ${s.receiptStatusLabel} ✅ ${receipt.statusText}$minusLine
         """.trimIndent()
     }
 
     fun printReceiptPdf(context: Context, receipt: Receipt, strings: AppStrings) {
         val dir = if (strings.langCode == "en") "ltr" else "rtl"
+        val isPayout = receipt.isPayoutReceipt()
+        val accentHex = if (isPayout) "#B45309" else "#0A5737"
+        val headerHex = if (isPayout) "#78350F" else "#063D26"
+        val bgHex = if (isPayout) "#FFFBEB" else "#FFFEFA"
+        val subText = if (isPayout) strings.officialPayoutReceiptSub else strings.officialReceiptSub
+        val amountLabel = if (isPayout) strings.receiptWonAmountLabel else strings.receiptAmountLabel
+        val stampText = if (isPayout) strings.payoutReceiptStampText else "✓ ${strings.receiptStampText}"
+        val minusHtml = if (isPayout) {
+            "<div class=\"row\"><span>${escapeHtml(strings.payoutMinusNotePrefix)}</span><strong style=\"color:#B91C1C;\">-${escapeHtml(formatAmount(receipt.amount, receipt.currency))}</strong></div>"
+        } else ""
         val html = """
             <!DOCTYPE html>
             <html lang="${strings.langCode}" dir="$dir">
@@ -130,26 +214,27 @@ object PlatformActions {
               <meta charset="UTF-8" />
               <style>
                 body { font-family: sans-serif; padding: 28px; color: #19231D; }
-                .box { max-width: 480px; margin: 0 auto; border: 2px dashed #0A5737; border-radius: 14px; padding: 24px; background: #FFFEFA; }
+                .box { max-width: 480px; margin: 0 auto; border: 2px dashed $accentHex; border-radius: 14px; padding: 24px; background: $bgHex; }
                 .header { text-align: center; border-bottom: 1px solid #D5CFC0; padding-bottom: 14px; margin-bottom: 14px; }
-                .header h2 { margin: 0; color: #063D26; }
+                .header h2 { margin: 0; color: $headerHex; }
                 .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dotted #D5CFC0; font-size: 15px; }
-                .stamp { margin-top: 18px; text-align: center; border: 2px solid #15803D; color: #15803D; padding: 8px 14px; border-radius: 8px; font-weight: bold; }
+                .stamp { margin-top: 18px; text-align: center; border: 2px solid $accentHex; color: $accentHex; padding: 8px 14px; border-radius: 8px; font-weight: bold; }
               </style>
             </head>
             <body>
               <div class="box">
                 <div class="header">
                   <h2>${escapeHtml(receipt.committeeName)}</h2>
-                  <p style="margin:4px 0 0;color:#5A6860;">${escapeHtml(strings.officialReceiptSub)}</p>
+                  <p style="margin:4px 0 0;color:#5A6860;">${escapeHtml(subText)}</p>
                 </div>
                 <div class="row"><span>${escapeHtml(strings.receiptNoLabel)}</span><strong>${escapeHtml(receipt.receiptNumber)}</strong></div>
                 <div class="row"><span>${escapeHtml(strings.receiptDateLabel)}</span><strong>${escapeHtml(formatDate(receipt.createdAt, strings.langCode))}</strong></div>
                 <div class="row"><span>${escapeHtml(strings.receiptMemberLabel)}</span><strong>${escapeHtml(receipt.memberName)}</strong></div>
                 <div class="row"><span>${escapeHtml(strings.receiptCycleLabel)}</span><strong>${escapeHtml(receipt.cycleLabel)}</strong></div>
-                <div class="row"><span>${escapeHtml(strings.receiptAmountLabel)}</span><strong>${escapeHtml(formatAmount(receipt.amount, receipt.currency))}</strong></div>
+                <div class="row"><span>${escapeHtml(amountLabel)}</span><strong>${escapeHtml(formatAmount(receipt.amount, receipt.currency))}</strong></div>
+                $minusHtml
                 <div class="row"><span>${escapeHtml(strings.receiptStatusLabel)}</span><strong>${escapeHtml(receipt.statusText)}</strong></div>
-                <div class="stamp">✓ ${escapeHtml(strings.receiptStampText)}</div>
+                <div class="stamp">${escapeHtml(stampText)}</div>
               </div>
             </body>
             </html>

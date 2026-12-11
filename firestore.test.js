@@ -132,6 +132,39 @@ test("Authenticated owner: UserPrefs, Committee, Member, Draw, Receipt, and Acti
   );
 
   await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).collection("dailyPayments").doc("dp_1").set({
+      userId: ALICE_UID,
+      committeeId: "comm_1",
+      memberId: "mem_1",
+      memberName: "Ahmed Ali",
+      committeeName: "Family Committee",
+      cycleLabel: "Dec 2026",
+      amount: 200,
+      currency: "PKR",
+      dateKey: "2026-12-10",
+      receiptNumber: "DLY-0001",
+      note: "",
+      createdAt: now,
+    })
+  );
+
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).collection("members").doc("mem_1").update({
+      dailyPlan: true,
+      dailyAmount: 200,
+      dailyPaidTotal: 200,
+      updatedAt: new Date(Date.now() - 1000),
+    })
+  );
+
+  // Daily payments cannot be mutated in place (must delete to undo)
+  await assertFails(
+    aliceDb.collection("users").doc(ALICE_UID).collection("dailyPayments").doc("dp_1").update({
+      amount: 9999,
+    })
+  );
+
+  await assertSucceeds(
     aliceDb.collection("activityLogs").doc("log_1").set({
       userId: ALICE_UID,
       userEmail: "alice@example.com",
@@ -321,3 +354,147 @@ test("Verified Admin creates Store Accounts & inspects all users; Store Owners c
     })
   );
 });
+
+test("Mixed-case admin email and second device with same email/UID read & update identical saved data", async () => {
+  const mixedCaseAdminDb = testEnv.authenticatedContext(ADMIN_UID, {
+    email: "DrBilalSajidBhutta@gmail.com",
+    email_verified: true,
+  }).firestore();
+  const deviceOneAdminDb = testEnv.authenticatedContext(ADMIN_UID, {
+    email: ADMIN_EMAIL,
+    email_verified: true,
+  }).firestore();
+  const now = new Date(Date.now() - 5000);
+
+  // Device 1 (admin email) writes user prefs, committee, member, daily payment
+  await assertSucceeds(
+    deviceOneAdminDb.collection("users").doc(ADMIN_UID).set({
+      userId: ADMIN_UID,
+      email: ADMIN_EMAIL,
+      displayName: "Admin",
+      language: "ur",
+      activeCommitteeId: "admin_c1",
+      receiptSeq: 5,
+      lastLoginAt: now,
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+  await assertSucceeds(
+    deviceOneAdminDb.collection("users").doc(ADMIN_UID).collection("committees").doc("admin_c1").set({
+      userId: ADMIN_UID,
+      name: "Admin Committee",
+      monthlyAmount: 6000,
+      cycleLabel: "Dec 2026",
+      currency: "PKR",
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+  await assertSucceeds(
+    deviceOneAdminDb.collection("users").doc(ADMIN_UID).collection("members").doc("m_1").set({
+      userId: ADMIN_UID,
+      committeeId: "admin_c1",
+      name: "Bilal",
+      phone: "03001234567",
+      paid: false,
+      won: false,
+      dailyPlan: true,
+      dailyAmount: 200,
+      dailyPaidTotal: 200,
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+
+  // Device 2 signing in with mixed-case same admin email reads identical committee & member and can list stores
+  const commSnap = await assertSucceeds(
+    mixedCaseAdminDb.collection("users").doc(ADMIN_UID).collection("committees").doc("admin_c1").get()
+  );
+  if (!commSnap.exists || commSnap.data().name !== "Admin Committee") {
+    throw new Error("Expected Device 2 with same email to read identical committee data");
+  }
+  await assertSucceeds(mixedCaseAdminDb.collection("stores").get());
+  await assertSucceeds(
+    mixedCaseAdminDb.collection("users").doc(ADMIN_UID).update({
+      lastLoginAt: new Date(Date.now() - 1000),
+      updatedAt: new Date(Date.now() - 1000),
+    })
+  );
+});
+
+test("Committee totalMonths supports yearly duration (1..120) and rejects out-of-range values", async () => {
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID, {
+    email: "alice@example.com",
+    email_verified: true,
+  }).firestore();
+  const now = new Date(Date.now() - 5000);
+
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).collection("committees").doc("yearly_1").set({
+      userId: ALICE_UID,
+      name: "Yearly Committee",
+      monthlyAmount: 6000,
+      totalMonths: 12,
+      cycleLabel: "Jan 2027",
+      currency: "PKR",
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).collection("committees").doc("yearly_1").update({
+      totalMonths: 24,
+      updatedAt: new Date(Date.now() - 1000),
+    })
+  );
+
+  await assertFails(
+    aliceDb.collection("users").doc(ALICE_UID).collection("committees").doc("yearly_1").update({
+      totalMonths: 0,
+      updatedAt: new Date(Date.now() - 1000),
+    })
+  );
+});
+
+test("DrawHistory supports optional payout receiptNumber and rejects invalid receiptNumber", async () => {
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID, {
+    email: "alice@example.com",
+    email_verified: true,
+  }).firestore();
+  const now = new Date(Date.now() - 5000);
+
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).collection("draws").doc("draw_win_1").set({
+      userId: ALICE_UID,
+      committeeId: "comm_1",
+      roundNumber: 1,
+      memberId: "mem_1",
+      memberName: "Ahmed Ali",
+      committeeName: "12 Member Committee",
+      cycleLabel: "Dec 2026",
+      poolAmount: 72000,
+      currency: "PKR",
+      receiptNumber: "WIN-0001",
+      createdAt: now,
+    })
+  );
+
+  await assertFails(
+    aliceDb.collection("users").doc(ALICE_UID).collection("draws").doc("draw_win_bad").set({
+      userId: ALICE_UID,
+      committeeId: "comm_1",
+      roundNumber: 2,
+      memberId: "mem_2",
+      memberName: "Sara",
+      committeeName: "12 Member Committee",
+      cycleLabel: "Dec 2026",
+      poolAmount: 72000,
+      currency: "PKR",
+      receiptNumber: "",
+      createdAt: now,
+    })
+  );
+});
+

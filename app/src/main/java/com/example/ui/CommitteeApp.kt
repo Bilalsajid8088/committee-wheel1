@@ -32,12 +32,14 @@ import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.Casino
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -85,6 +87,7 @@ import com.example.ui.components.ReminderDialog
 import com.example.ui.i18n.AppStrings
 import com.example.ui.i18n.stringsFor
 import com.example.ui.screens.AdminScreen
+import com.example.ui.screens.DailyCommitteeScreen
 import com.example.ui.screens.MembersScreen
 import com.example.ui.screens.ReceiptsScreen
 import com.example.ui.screens.SettingsScreen
@@ -108,6 +111,7 @@ enum class AppTab(
 ) {
     WHEEL(Icons.Rounded.Casino, Icons.Outlined.Casino, "nav_wheel"),
     MEMBERS(Icons.Rounded.Group, Icons.Outlined.Group, "nav_members"),
+    DAILY(Icons.Rounded.Today, Icons.Outlined.Today, "nav_daily"),
     RECEIPTS(Icons.AutoMirrored.Rounded.ReceiptLong, Icons.AutoMirrored.Outlined.ReceiptLong, "nav_receipts"),
     SETTINGS(Icons.Rounded.Settings, Icons.Outlined.Settings, "nav_settings"),
     ADMIN(Icons.Rounded.AdminPanelSettings, Icons.Outlined.AdminPanelSettings, "nav_admin");
@@ -115,6 +119,7 @@ enum class AppTab(
     fun label(strings: AppStrings): String = when (this) {
         WHEEL -> strings.tabWheel
         MEMBERS -> strings.tabMembers
+        DAILY -> strings.tabDaily
         RECEIPTS -> strings.tabReceipts
         SETTINGS -> strings.tabSettings
         ADMIN -> strings.tabAdmin
@@ -352,7 +357,8 @@ fun CommitteeApp(
                                     state = uiState,
                                     strings = strings,
                                     onWinnerSelected = { viewModel.recordWheelWinner(it) },
-                                    onUndoDraw = { viewModel.undoDraw(it) }
+                                    onUndoDraw = { viewModel.undoDraw(it) },
+                                    onOpenPayoutReceipt = viewModel::openPayoutReceipt
                                 )
 
                                 AppTab.MEMBERS -> MembersScreen(
@@ -364,15 +370,31 @@ fun CommitteeApp(
                                     onTogglePaid = viewModel::togglePaid,
                                     onToggleWonManual = viewModel::toggleWonManual,
                                     onOpenReceipt = viewModel::openReceiptById,
+                                    onOpenPayoutReceipt = viewModel::openPayoutReceipt,
                                     onOpenReminder = viewModel::openReminder,
                                     onSetFilter = viewModel::setFilter,
                                     onStartNewCycle = viewModel::startNewMonthCycle
                                 )
 
+                                AppTab.DAILY -> DailyCommitteeScreen(
+                                    state = uiState,
+                                    strings = strings,
+                                    onAddDailyMember = viewModel::addDailyMember,
+                                    onEnrollMember = viewModel::enrollMemberInDaily,
+                                    onUpdateDailyRate = viewModel::updateDailyRate,
+                                    onRemoveFromDaily = viewModel::removeMemberFromDaily,
+                                    onRecordPayment = viewModel::recordDailyPayment,
+                                    onDeletePayment = viewModel::deleteDailyPayment,
+                                    onOpenDailyReceipt = viewModel::openDailyReceipt,
+                                    onOpenReminder = viewModel::openReminder
+                                )
+
                                 AppTab.RECEIPTS -> ReceiptsScreen(
                                     state = uiState,
                                     strings = strings,
-                                    onOpenReceipt = viewModel::openReceipt
+                                    onOpenReceipt = viewModel::openReceipt,
+                                    onOpenDailyReceipt = viewModel::openDailyReceipt,
+                                    onOpenPayoutReceipt = viewModel::openPayoutReceipt
                                 )
 
                                 AppTab.SETTINGS -> SettingsScreen(
@@ -412,6 +434,7 @@ fun CommitteeApp(
         ReminderDialog(
             member = member,
             committee = uiState.activeCommittee,
+            ledger = uiState.ledgerFor(member),
             strings = strings,
             onDismiss = viewModel::closeReminder
         )
@@ -439,8 +462,8 @@ fun CommitteeApp(
     if (uiState.showNewCommitteeDialog) {
         NewCommitteeDialog(
             strings = strings,
-            onCreate = { name, amount, cycle, currency ->
-                viewModel.addCommittee(name, amount, cycle, currency)
+            onCreate = { name, amount, totalMonths, cycle, currency ->
+                viewModel.addCommittee(name, amount, totalMonths, cycle, currency)
             },
             onDismiss = viewModel::closeNewCommitteeDialog
         )
@@ -516,7 +539,7 @@ private fun CommitteeHeader(
                     }
                 }
                 Text(
-                    text = "${uiState.activeCommittee.cycleLabel} • ${PlatformActions.formatAmount(uiState.activeCommittee.monthlyAmount, uiState.activeCommittee.currency)}",
+                    text = "${uiState.activeCommittee.cycleLabel} • ${PlatformActions.formatAmount(uiState.activeCommittee.monthlyAmount, uiState.activeCommittee.currency)} • ${uiState.activeTotalMonths} ${strings.monthsSuffix}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color(0xFFA7F3D0),
                     maxLines = 1,
@@ -620,7 +643,7 @@ private fun CommitteeHeader(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // 4 KPI pills: Total Committees, Total Money (All), This Cycle Collected, Remaining on Wheel
+        // 4 KPI pills: Total Committees, Net Balance (All), This Cycle Collected, Remaining on Wheel
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -628,15 +651,18 @@ private fun CommitteeHeader(
             KpiPill(
                 label = strings.committeesCountLabel,
                 value = "${uiState.committees.size}",
-                modifier = Modifier.weight(0.85f)
+                modifier = Modifier.weight(0.8f)
             )
             KpiPill(
-                label = strings.totalMoneyLabel,
-                value = PlatformActions.formatAmount(
-                    uiState.totalMoneyAllCommittees,
+                label = strings.netBalanceLabel,
+                value = PlatformActions.formatSignedAmount(
+                    uiState.netBalanceAllCommittees,
                     uiState.activeCommittee.currency
                 ),
-                modifier = Modifier.weight(1.3f)
+                subValue = if (uiState.totalDisbursedAllCommittees > 0L) {
+                    "-${PlatformActions.formatAmount(uiState.totalDisbursedAllCommittees, uiState.activeCommittee.currency)}"
+                } else null,
+                modifier = Modifier.weight(1.35f)
             )
             KpiPill(
                 label = strings.activeCollectedLabel,
@@ -644,12 +670,15 @@ private fun CommitteeHeader(
                     uiState.collectedAmount,
                     uiState.activeCommittee.currency
                 ),
-                modifier = Modifier.weight(1.15f)
+                subValue = if (uiState.activeCycleDisbursed > 0L) {
+                    "${strings.totalDisbursedMinusLabel}: -${PlatformActions.formatAmount(uiState.activeCycleDisbursed, uiState.activeCommittee.currency)}"
+                } else null,
+                modifier = Modifier.weight(1.2f)
             )
             KpiPill(
                 label = strings.remainingWheelLabel,
                 value = "${uiState.eligibleForWheel.size}/${uiState.members.size}",
-                modifier = Modifier.weight(0.85f)
+                modifier = Modifier.weight(0.8f)
             )
         }
     }
@@ -659,6 +688,7 @@ private fun CommitteeHeader(
 private fun KpiPill(
     label: String,
     value: String,
+    subValue: String? = null,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -682,6 +712,15 @@ private fun KpiPill(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+            if (!subValue.isNullOrBlank()) {
+                Text(
+                    text = subValue,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color(0xFFFCD34D),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }

@@ -10,8 +10,11 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.MetadataChanges
+import com.google.firebase.firestore.PersistentCacheSettings
 import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.WriteBatch
+import com.google.firebase.firestore.firestoreSettings
 import com.google.firebase.firestore.snapshots
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -35,12 +38,23 @@ class FirestoreCommitteeRepository(
         fun create(context: Context): FirestoreCommitteeRepository {
             val databaseId = context.getString(R.string.firestore_database_id)
             val firestore = FirebaseFirestore.getInstance(databaseId)
+            try {
+                firestore.firestoreSettings = firestoreSettings {
+                    setLocalCacheSettings(PersistentCacheSettings.newBuilder().build())
+                }
+            } catch (_: IllegalStateException) {
+                // Settings already applied on this Firestore instance
+            }
             return FirestoreCommitteeRepository(firestore, Firebase.auth)
         }
 
         fun defaultCycleLabel(language: String): String {
             val locale = if (language == "en") Locale.ENGLISH else Locale("ur", "PK")
             return SimpleDateFormat("MMMM yyyy", locale).format(Date())
+        }
+
+        fun todayDateKey(): String {
+            return SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
         }
 
         fun generateStoreCode(): String {
@@ -66,23 +80,22 @@ class FirestoreCommitteeRepository(
     private fun membersCol(userId: String) = userDoc(userId).collection("members")
     private fun drawsCol(userId: String) = userDoc(userId).collection("draws")
     private fun receiptsCol(userId: String) = userDoc(userId).collection("receipts")
+    private fun dailyPaymentsCol(userId: String) = userDoc(userId).collection("dailyPayments")
     private fun storesCol() = db.collection("stores")
     private fun storeCodesCol() = db.collection("storeCodes")
     private fun activityLogsCol() = db.collection("activityLogs")
 
-    private fun addActivityToBatch(
-        batch: WriteBatch,
+    private fun buildActivityPayload(
         actionType: String,
         summary: String,
         details: String = "",
         storeId: String? = null,
         storeName: String? = null
-    ) {
-        val uid = auth.currentUser?.uid ?: return
+    ): Map<String, Any>? {
+        val uid = auth.currentUser?.uid ?: return null
         val email = currentEmail()
         val displayName = currentName().ifBlank { email.substringBefore("@").ifBlank { "User" } }
-        val logRef = activityLogsCol().document()
-        val payload = buildMap<String, Any> {
+        return buildMap {
             put("userId", uid)
             put("userEmail", email)
             put("userName", displayName)
@@ -93,7 +106,18 @@ class FirestoreCommitteeRepository(
             put("details", details.take(300))
             put("createdAt", FieldValue.serverTimestamp())
         }
-        batch.set(logRef, payload)
+    }
+
+    private fun addActivityToBatch(
+        batch: WriteBatch,
+        actionType: String,
+        summary: String,
+        details: String = "",
+        storeId: String? = null,
+        storeName: String? = null
+    ) {
+        val payload = buildActivityPayload(actionType, summary, details, storeId, storeName) ?: return
+        batch.set(activityLogsCol().document(), payload)
     }
 
     fun observeUserPrefs(userId: String): Flow<UserPrefs?> {
@@ -163,6 +187,17 @@ class FirestoreCommitteeRepository(
             }
     }
 
+    fun observeDailyPayments(userId: String): Flow<List<DailyPayment>> {
+        return dailyPaymentsCol(userId)
+            .orderBy("createdAt", Query.Direction.DESCENDING)
+            .snapshots(MetadataChanges.INCLUDE)
+            .map { snapshot ->
+                snapshot.documents.mapNotNull { doc ->
+                    doc.toObject(DailyPayment::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                }
+            }
+    }
+
     fun observeAllUsersForAdmin(): Flow<List<UserPrefs>> {
         return db.collection("users")
             .snapshots(MetadataChanges.INCLUDE)
@@ -200,14 +235,16 @@ class FirestoreCommitteeRepository(
             observeCommittees(user.userId),
             observeMembers(user.userId),
             observeDraws(user.userId),
-            observeReceipts(user.userId)
-        ) { committees, members, draws, receipts ->
+            observeReceipts(user.userId),
+            observeDailyPayments(user.userId)
+        ) { committees, members, draws, receipts, dailyPayments ->
             AdminUserDetails(
                 user = user,
                 committees = committees,
                 members = members,
                 draws = draws,
-                receipts = receipts
+                receipts = receipts,
+                dailyPayments = dailyPayments
             )
         }
     }
@@ -221,14 +258,42 @@ class FirestoreCommitteeRepository(
 
         return try {
             val prefsRef = userDoc(uid)
-            val prefsSnap = prefsRef.get().await()
-            val committeesSnap = committeesCol(uid).limit(1).get().await()
+            var serverConfirmed = false
+            val prefsSnap = try {
+                val snap = prefsRef.get(Source.SERVER).await()
+                serverConfirmed = true
+                snap
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                prefsRef.get(Source.CACHE).await()
+            }
+
+            // If offline and server could not confirm existence, read cached store read-only
+            // so a second device never overwrites existing UserPrefs or creates a duplicate committee.
+            if (!serverConfirmed) {
+                val cachedStore = try {
+                    storesCol()
+                        .whereEqualTo("claimedByUid", uid)
+                        .limit(1)
+                        .get(Source.CACHE)
+                        .await()
+                        .documents
+                        .firstOrNull()
+                        ?.toObject(StoreAccount::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                } catch (_: Exception) {
+                    null
+                }
+                return Result.success(cachedStore)
+            }
+
+            val committeesSnap = committeesCol(uid).limit(1).get(Source.SERVER).await()
 
             // Auto-match assigned store by claimedByUid or verified ownerEmail
             var matchedStore: StoreAccount? = storesCol()
                 .whereEqualTo("claimedByUid", uid)
                 .limit(1)
-                .get()
+                .get(Source.SERVER)
                 .await()
                 .documents
                 .firstOrNull()
@@ -238,7 +303,7 @@ class FirestoreCommitteeRepository(
                 val emailMatchedDoc = storesCol()
                     .whereEqualTo("ownerEmail", normalizedEmail)
                     .limit(1)
-                    .get()
+                    .get(Source.SERVER)
                     .await()
                     .documents
                     .firstOrNull()
@@ -299,6 +364,7 @@ class FirestoreCommitteeRepository(
                         "userId" to uid,
                         "name" to defaultName,
                         "monthlyAmount" to 6000L,
+                        "totalMonths" to 12,
                         "cycleLabel" to defaultCycleLabel(lang),
                         "currency" to defaultCurrency,
                         "createdAt" to FieldValue.serverTimestamp(),
@@ -639,6 +705,7 @@ class FirestoreCommitteeRepository(
     suspend fun addCommittee(
         name: String,
         monthlyAmount: Long,
+        totalMonths: Int = 12,
         cycleLabel: String,
         currency: String,
         language: String,
@@ -650,6 +717,7 @@ class FirestoreCommitteeRepository(
                 if (language == "en") "New Committee" else "نئی کمیٹی"
             }
             val cleanAmount = monthlyAmount.coerceAtLeast(1L)
+            val cleanMonths = totalMonths.coerceIn(1, 120)
             val cleanCycle = cycleLabel.trim().take(80).ifBlank { defaultCycleLabel(language) }
             val cleanCurrency = currency.trim().take(20).ifBlank {
                 if (language == "en") "PKR" else "روپے"
@@ -663,6 +731,7 @@ class FirestoreCommitteeRepository(
                     "userId" to uid,
                     "name" to cleanName,
                     "monthlyAmount" to cleanAmount,
+                    "totalMonths" to cleanMonths,
                     "cycleLabel" to cleanCycle,
                     "currency" to cleanCurrency,
                     "createdAt" to FieldValue.serverTimestamp(),
@@ -680,7 +749,7 @@ class FirestoreCommitteeRepository(
                 batch = batch,
                 actionType = "COMMITTEE_CREATED",
                 summary = "Created committee: $cleanName",
-                details = "$cleanAmount $cleanCurrency • $cleanCycle",
+                details = "$cleanAmount $cleanCurrency • $cleanMonths mo • $cleanCycle",
                 storeId = store?.id,
                 storeName = store?.storeName
             )
@@ -698,6 +767,7 @@ class FirestoreCommitteeRepository(
         committee: Committee,
         name: String,
         monthlyAmount: Long,
+        totalMonths: Int,
         cycleLabel: String,
         currency: String,
         activeMembers: List<Member>,
@@ -708,6 +778,7 @@ class FirestoreCommitteeRepository(
             val uid = requireUserId()
             val cleanName = name.trim().take(100).ifBlank { committee.name }
             val cleanAmount = monthlyAmount.coerceAtLeast(1L)
+            val cleanMonths = totalMonths.coerceIn(1, 120)
             val cleanCycle = cycleLabel.trim().take(80).ifBlank { defaultCycleLabel(language) }
             val cleanCurrency = currency.trim().take(20).ifBlank { committee.currency }
 
@@ -717,6 +788,7 @@ class FirestoreCommitteeRepository(
                 mapOf(
                     "name" to cleanName,
                     "monthlyAmount" to cleanAmount,
+                    "totalMonths" to cleanMonths,
                     "cycleLabel" to cleanCycle,
                     "currency" to cleanCurrency,
                     "updatedAt" to FieldValue.serverTimestamp()
@@ -741,7 +813,7 @@ class FirestoreCommitteeRepository(
                 batch = batch,
                 actionType = "COMMITTEE_UPDATED",
                 summary = "Updated committee: $cleanName",
-                details = "$cleanAmount $cleanCurrency • $cleanCycle",
+                details = "$cleanAmount $cleanCurrency • $cleanMonths mo • $cleanCycle",
                 storeId = store?.id,
                 storeName = store?.storeName
             )
@@ -768,10 +840,12 @@ class FirestoreCommitteeRepository(
             val membersSnap = membersCol(uid).whereEqualTo("committeeId", committeeId).get().await()
             val drawsSnap = drawsCol(uid).whereEqualTo("committeeId", committeeId).get().await()
             val receiptsSnap = receiptsCol(uid).whereEqualTo("committeeId", committeeId).get().await()
+            val dailySnap = dailyPaymentsCol(uid).whereEqualTo("committeeId", committeeId).get().await()
 
             membersSnap.documents.forEach { batch.delete(it.reference) }
             drawsSnap.documents.forEach { batch.delete(it.reference) }
             receiptsSnap.documents.forEach { batch.delete(it.reference) }
+            dailySnap.documents.forEach { batch.delete(it.reference) }
             batch.delete(committeesCol(uid).document(committeeId))
 
             val nextCommitteeId = remainingCommittees.firstOrNull { it.id != committeeId }?.id ?: ""
@@ -804,10 +878,13 @@ class FirestoreCommitteeRepository(
         committeeName: String,
         name: String,
         phone: String,
-        store: StoreAccount? = null
+        store: StoreAccount? = null,
+        dailyPlan: Boolean = false,
+        dailyAmount: Long = 200L
     ): Result<Unit> {
         val cleanName = name.trim().take(100)
         val cleanPhone = phone.trim().take(30)
+        val cleanDailyRate = dailyAmount.coerceIn(1L, 10_000_000L)
         if (cleanName.isEmpty()) return Result.success(Unit)
         return try {
             val uid = requireUserId()
@@ -822,14 +899,17 @@ class FirestoreCommitteeRepository(
                     "phone" to cleanPhone,
                     "paid" to false,
                     "won" to false,
+                    "dailyPlan" to dailyPlan,
+                    "dailyAmount" to cleanDailyRate,
+                    "dailyPaidTotal" to 0L,
                     "createdAt" to FieldValue.serverTimestamp(),
                     "updatedAt" to FieldValue.serverTimestamp()
                 )
             )
             addActivityToBatch(
                 batch = batch,
-                actionType = "MEMBER_ADDED",
-                summary = "Added member: $cleanName",
+                actionType = if (dailyPlan) "DAILY_MEMBER_ADDED" else "MEMBER_ADDED",
+                summary = if (dailyPlan) "Added daily member: $cleanName ($cleanDailyRate/day)" else "Added member: $cleanName",
                 details = "$committeeName${if (cleanPhone.isNotBlank()) " • $cleanPhone" else ""}",
                 storeId = store?.id,
                 storeName = store?.storeName
@@ -840,6 +920,241 @@ class FirestoreCommitteeRepository(
             throw e
         } catch (e: Exception) {
             handleFirestoreError(e, OperationType.CREATE, "users/${auth.currentUser?.uid}/members", auth)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun enrollMemberInDaily(
+        member: Member,
+        dailyAmount: Long,
+        store: StoreAccount? = null
+    ): Result<Unit> {
+        val cleanRate = dailyAmount.coerceIn(1L, 10_000_000L)
+        return try {
+            val uid = requireUserId()
+            val batch = db.batch()
+            batch.update(
+                membersCol(uid).document(member.id),
+                mapOf(
+                    "dailyPlan" to true,
+                    "dailyAmount" to cleanRate,
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            )
+            addActivityToBatch(
+                batch = batch,
+                actionType = "DAILY_MEMBER_ENROLLED",
+                summary = "Enrolled ${member.name} in Daily ($cleanRate/day)",
+                storeId = store?.id,
+                storeName = store?.storeName
+            )
+            batch.commit().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, "users/${auth.currentUser?.uid}/members/${member.id}", auth)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun updateDailyRate(
+        member: Member,
+        dailyAmount: Long,
+        store: StoreAccount? = null
+    ): Result<Unit> {
+        val cleanRate = dailyAmount.coerceIn(1L, 10_000_000L)
+        return try {
+            val uid = requireUserId()
+            val batch = db.batch()
+            batch.update(
+                membersCol(uid).document(member.id),
+                mapOf(
+                    "dailyPlan" to true,
+                    "dailyAmount" to cleanRate,
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            )
+            addActivityToBatch(
+                batch = batch,
+                actionType = "DAILY_RATE_UPDATED",
+                summary = "Updated ${member.name} daily rate to $cleanRate",
+                storeId = store?.id,
+                storeName = store?.storeName
+            )
+            batch.commit().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, "users/${auth.currentUser?.uid}/members/${member.id}", auth)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun removeMemberFromDaily(member: Member, store: StoreAccount? = null): Result<Unit> {
+        return try {
+            val uid = requireUserId()
+            val batch = db.batch()
+            batch.update(
+                membersCol(uid).document(member.id),
+                mapOf(
+                    "dailyPlan" to false,
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            )
+            addActivityToBatch(
+                batch = batch,
+                actionType = "DAILY_MEMBER_REMOVED",
+                summary = "Removed ${member.name} from Daily plan",
+                storeId = store?.id,
+                storeName = store?.storeName
+            )
+            batch.commit().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, "users/${auth.currentUser?.uid}/members/${member.id}", auth)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun recordDailyPayment(
+        member: Member,
+        committee: Committee,
+        amount: Long,
+        note: String,
+        currentReceiptSeq: Long,
+        store: StoreAccount? = null
+    ): Result<DailyPayment> {
+        val cleanAmount = amount.coerceIn(1L, 10_000_000L)
+        val cleanNote = note.trim().take(160)
+        val dateKey = todayDateKey()
+        return try {
+            val uid = requireUserId()
+            val paymentRef = dailyPaymentsCol(uid).document()
+            val memberRef = membersCol(uid).document(member.id)
+            val uRef = userDoc(uid)
+            val receiptNumber = "DLY-${currentReceiptSeq.coerceAtLeast(1L).toString().padStart(4, '0')}"
+
+            val projectedTotal = (member.dailyPaidTotal + cleanAmount).coerceAtMost(100_000_000L)
+            val isNowPaid = member.paid || projectedTotal >= committee.monthlyAmount.coerceAtLeast(1L)
+            val safeRate = member.dailyAmount.coerceAtLeast(1L)
+
+            val batch = db.batch()
+            batch.set(
+                paymentRef,
+                mapOf(
+                    "userId" to uid,
+                    "committeeId" to committee.id,
+                    "memberId" to member.id,
+                    "memberName" to member.name,
+                    "committeeName" to committee.name,
+                    "cycleLabel" to committee.cycleLabel,
+                    "amount" to cleanAmount,
+                    "currency" to committee.currency,
+                    "dateKey" to dateKey,
+                    "receiptNumber" to receiptNumber,
+                    "note" to cleanNote,
+                    "createdAt" to FieldValue.serverTimestamp()
+                )
+            )
+            batch.update(
+                memberRef,
+                mapOf(
+                    "dailyPlan" to true,
+                    "dailyAmount" to safeRate,
+                    "dailyPaidTotal" to FieldValue.increment(cleanAmount),
+                    "paid" to isNowPaid,
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            )
+            batch.update(
+                uRef,
+                mapOf(
+                    "receiptSeq" to FieldValue.increment(1L),
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            )
+            addActivityToBatch(
+                batch = batch,
+                actionType = "DAILY_PAYMENT_ADDED",
+                summary = "${member.name} paid $cleanAmount ${committee.currency} (Daily)",
+                details = "${committee.name} • Cycle daily total: $projectedTotal/${committee.monthlyAmount}",
+                storeId = store?.id,
+                storeName = store?.storeName
+            )
+            batch.commit().await()
+
+            Result.success(
+                DailyPayment(
+                    id = paymentRef.id,
+                    userId = uid,
+                    committeeId = committee.id,
+                    memberId = member.id,
+                    memberName = member.name,
+                    committeeName = committee.name,
+                    cycleLabel = committee.cycleLabel,
+                    amount = cleanAmount,
+                    currency = committee.currency,
+                    dateKey = dateKey,
+                    receiptNumber = receiptNumber,
+                    note = cleanNote,
+                    createdAt = Timestamp.now()
+                )
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.WRITE, "users/${auth.currentUser?.uid}/dailyPayments", auth)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteDailyPayment(
+        payment: DailyPayment,
+        committee: Committee,
+        targetMember: Member?,
+        store: StoreAccount? = null
+    ): Result<Unit> {
+        return try {
+            val uid = requireUserId()
+            val paymentRef = dailyPaymentsCol(uid).document(payment.id)
+            val memberRef = membersCol(uid).document(payment.memberId)
+
+            val batch = db.batch()
+            batch.delete(paymentRef)
+
+            if (targetMember != null) {
+                val decrementAmount = minOf(payment.amount, targetMember.dailyPaidTotal).coerceAtLeast(0L)
+                val nextTotal = (targetMember.dailyPaidTotal - decrementAmount).coerceAtLeast(0L)
+                val hasManualReceipt = !targetMember.lastReceiptId.isNullOrBlank()
+                val nextPaid = hasManualReceipt || nextTotal >= committee.monthlyAmount.coerceAtLeast(1L)
+                batch.update(
+                    memberRef,
+                    mapOf(
+                        "dailyPaidTotal" to FieldValue.increment(-decrementAmount),
+                        "paid" to nextPaid,
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                )
+            }
+
+            addActivityToBatch(
+                batch = batch,
+                actionType = "DAILY_PAYMENT_DELETED",
+                summary = "Removed daily payment ${payment.amount} for ${payment.memberName}",
+                details = "${payment.committeeName} • ${payment.receiptNumber}",
+                storeId = store?.id,
+                storeName = store?.storeName
+            )
+            batch.commit().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, "users/${auth.currentUser?.uid}/dailyPayments/${payment.id}", auth)
             Result.failure(e)
         }
     }
@@ -955,6 +1270,33 @@ class FirestoreCommitteeRepository(
             val uid = requireUserId()
             val batch = db.batch()
             if (!member.paid) {
+                val monthlyTarget = committee.monthlyAmount.coerceAtLeast(1L)
+                val remainingBalance = (monthlyTarget - member.dailyPaidTotal).coerceAtLeast(0L)
+                if (member.dailyPaidTotal > 0L && remainingBalance == 0L) {
+                    batch.update(
+                        membersCol(uid).document(member.id),
+                        mapOf(
+                            "paid" to true,
+                            "updatedAt" to FieldValue.serverTimestamp()
+                        )
+                    )
+                    addActivityToBatch(
+                        batch = batch,
+                        actionType = "PAYMENT_PAID",
+                        summary = "${member.name} paid via Daily totals",
+                        details = "${committee.name}${if (member.won) " • Post-win installment" else ""}",
+                        storeId = store?.id,
+                        storeName = store?.storeName
+                    )
+                    batch.commit().await()
+                    return Result.success(null)
+                }
+
+                val receiptAmount = if (member.dailyPaidTotal > 0L && remainingBalance > 0L) {
+                    remainingBalance
+                } else {
+                    monthlyTarget
+                }
                 val safeSeq = currentReceiptSeq.coerceAtLeast(1L)
                 val receiptNumber = "RCP-${safeSeq.toString().padStart(4, '0')}"
                 val statusText = if (language == "en") "Paid" else "جمع ہو گئی"
@@ -967,7 +1309,7 @@ class FirestoreCommitteeRepository(
                     "memberName" to member.name,
                     "committeeName" to committee.name,
                     "cycleLabel" to committee.cycleLabel,
-                    "amount" to committee.monthlyAmount.coerceAtLeast(1L),
+                    "amount" to receiptAmount,
                     "currency" to committee.currency,
                     "statusText" to statusText,
                     "createdAt" to FieldValue.serverTimestamp(),
@@ -992,8 +1334,8 @@ class FirestoreCommitteeRepository(
                 addActivityToBatch(
                     batch = batch,
                     actionType = "PAYMENT_PAID",
-                    summary = "${member.name} paid (${receiptNumber})",
-                    details = "${committee.name} • ${committee.monthlyAmount} ${committee.currency}",
+                    summary = "${member.name} paid ($receiptNumber)",
+                    details = "${committee.name} • $receiptAmount ${committee.currency}${if (member.won) " • Post-win" else ""}",
                     storeId = store?.id,
                     storeName = store?.storeName
                 )
@@ -1007,7 +1349,7 @@ class FirestoreCommitteeRepository(
                     memberName = member.name,
                     committeeName = committee.name,
                     cycleLabel = committee.cycleLabel,
-                    amount = committee.monthlyAmount.coerceAtLeast(1L),
+                    amount = receiptAmount,
                     currency = committee.currency,
                     statusText = statusText,
                     createdAt = Timestamp.now(),
@@ -1051,12 +1393,15 @@ class FirestoreCommitteeRepository(
         committee: Committee,
         totalMemberCount: Int,
         existingDrawsCount: Int,
+        currentReceiptSeq: Long = 1L,
         store: StoreAccount? = null
     ): Result<DrawHistory> {
         return try {
             val uid = requireUserId()
             val round = (existingDrawsCount + 1).coerceAtLeast(1)
             val pool = totalMemberCount.toLong() * committee.monthlyAmount.coerceAtLeast(0L)
+            val safeSeq = currentReceiptSeq.coerceAtLeast(1L)
+            val receiptNumber = "WIN-${safeSeq.toString().padStart(4, '0')}"
             val drawRef = drawsCol(uid).document()
             val batch = db.batch()
             batch.set(
@@ -1071,6 +1416,7 @@ class FirestoreCommitteeRepository(
                     "cycleLabel" to committee.cycleLabel,
                     "poolAmount" to pool,
                     "currency" to committee.currency,
+                    "receiptNumber" to receiptNumber,
                     "createdAt" to FieldValue.serverTimestamp()
                 )
             )
@@ -1081,11 +1427,18 @@ class FirestoreCommitteeRepository(
                     "updatedAt" to FieldValue.serverTimestamp()
                 )
             )
+            batch.update(
+                userDoc(uid),
+                mapOf(
+                    "receiptSeq" to FieldValue.increment(1L),
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            )
             addActivityToBatch(
                 batch = batch,
                 actionType = "WHEEL_DRAW",
-                summary = "Wheel winner: ${winner.name} (#$round)",
-                details = "${committee.name} • $pool ${committee.currency}",
+                summary = "Wheel winner: ${winner.name} (#$round • $receiptNumber)",
+                details = "${committee.name} • Won $pool ${committee.currency}",
                 storeId = store?.id,
                 storeName = store?.storeName
             )
@@ -1101,6 +1454,7 @@ class FirestoreCommitteeRepository(
                 cycleLabel = committee.cycleLabel,
                 poolAmount = pool,
                 currency = committee.currency,
+                receiptNumber = receiptNumber,
                 createdAt = Timestamp.now()
             )
             Result.success(draw)
@@ -1168,6 +1522,7 @@ class FirestoreCommitteeRepository(
                     membersCol(uid).document(member.id),
                     mapOf(
                         "paid" to false,
+                        "dailyPaidTotal" to 0L,
                         "lastReceiptId" to FieldValue.delete(),
                         "updatedAt" to FieldValue.serverTimestamp()
                     )
@@ -1198,12 +1553,14 @@ class FirestoreCommitteeRepository(
             val membersSnap = membersCol(uid).get().await()
             val drawsSnap = drawsCol(uid).get().await()
             val receiptsSnap = receiptsCol(uid).get().await()
+            val dailySnap = dailyPaymentsCol(uid).get().await()
 
             val batch = db.batch()
             committeesSnap.documents.forEach { batch.delete(it.reference) }
             membersSnap.documents.forEach { batch.delete(it.reference) }
             drawsSnap.documents.forEach { batch.delete(it.reference) }
             receiptsSnap.documents.forEach { batch.delete(it.reference) }
+            dailySnap.documents.forEach { batch.delete(it.reference) }
 
             val newCommRef = committeesCol(uid).document()
             val defaultName = if (language == "en") "Monthly Family Committee" else "ماہانہ فیملی کمیٹی"
@@ -1214,6 +1571,7 @@ class FirestoreCommitteeRepository(
                     "userId" to uid,
                     "name" to defaultName,
                     "monthlyAmount" to 6000L,
+                    "totalMonths" to 12,
                     "cycleLabel" to defaultCycleLabel(language),
                     "currency" to defaultCurrency,
                     "createdAt" to FieldValue.serverTimestamp(),

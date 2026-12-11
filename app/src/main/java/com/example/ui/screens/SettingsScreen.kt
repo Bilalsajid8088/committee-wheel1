@@ -66,7 +66,7 @@ fun SettingsScreen(
     state: CommitteeUiState,
     strings: AppStrings,
     userEmail: String?,
-    onSaveSettings: (name: String, amount: Long, cycle: String, currency: String) -> Unit,
+    onSaveSettings: (name: String, amount: Long, totalMonths: Int, cycle: String, currency: String) -> Unit,
     onApplyDefault6000: () -> Unit,
     onSelectCommittee: (String) -> Unit,
     onOpenNewCommittee: () -> Unit,
@@ -78,6 +78,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     var name by remember { mutableStateOf(state.activeCommittee.name) }
     var amount by remember { mutableStateOf(state.activeCommittee.monthlyAmount.toString()) }
+    var totalMonths by remember { mutableStateOf(state.activeTotalMonths.toString()) }
     var cycle by remember { mutableStateOf(state.activeCommittee.cycleLabel) }
     var currency by remember { mutableStateOf(state.activeCommittee.currency) }
     var showResetConfirm by remember { mutableStateOf(false) }
@@ -86,6 +87,7 @@ fun SettingsScreen(
     LaunchedEffect(state.activeCommittee) {
         name = state.activeCommittee.name
         amount = state.activeCommittee.monthlyAmount.toString()
+        totalMonths = state.activeCommittee.totalMonths.coerceIn(1, 120).toString()
         cycle = state.activeCommittee.cycleLabel
         currency = state.activeCommittee.currency
     }
@@ -226,7 +228,7 @@ fun SettingsScreen(
                                             }
                                         }
                                         Text(
-                                            text = "${PlatformActions.formatAmount(committee.monthlyAmount, committee.currency)} • ${committee.cycleLabel} • ${committeeMembers.size}",
+                                            text = "${PlatformActions.formatAmount(committee.monthlyAmount, committee.currency)} • ${committee.totalMonths.coerceIn(1, 120)} ${strings.monthsSuffix} • ${committee.cycleLabel} • ${committeeMembers.size}",
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = if (isActive) OnEmeraldContainer.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -287,6 +289,18 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     OutlinedTextField(
+                        value = totalMonths,
+                        onValueChange = { totalMonths = it.filter { ch -> ch.isDigit() } },
+                        label = { Text(strings.totalMonthsLabel) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("settings_months_input")
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    OutlinedTextField(
                         value = cycle,
                         onValueChange = { cycle = it },
                         label = { Text(strings.cycleLabel) },
@@ -309,7 +323,8 @@ fun SettingsScreen(
                     Button(
                         onClick = {
                             val parsedAmount = amount.toLongOrNull() ?: 6000L
-                            onSaveSettings(name, parsedAmount, cycle, currency)
+                            val parsedMonths = totalMonths.toIntOrNull()?.coerceIn(1, 120) ?: 12
+                            onSaveSettings(name, parsedAmount, parsedMonths, cycle, currency)
                             Toast.makeText(context, strings.settingsSavedToast, Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier
@@ -358,6 +373,19 @@ fun SettingsScreen(
                             text = "${strings.signedInAs} $userEmail",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Surface(
+                        color = EmeraldContainer,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = strings.cloudSyncActiveNote,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = OnEmeraldContainer,
+                            modifier = Modifier.padding(10.dp)
                         )
                     }
                     Spacer(modifier = Modifier.height(12.dp))

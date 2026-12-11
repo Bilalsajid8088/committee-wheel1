@@ -337,6 +337,14 @@
 
     .stat-value.emerald { color: #34D399; }
     .stat-value.gold { color: #FBBF24; }
+    .stat-sub {
+      font-size: 0.74rem;
+      color: var(--text-soft);
+      margin-top: 4px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .stat-sub.minus { color: #FCA5A5; }
 
     /* Sections */
     .section { display: none; }
@@ -526,6 +534,39 @@
       border: 5px solid #F8FAFC;
     }
 
+    .pot-accounting-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 14px;
+      text-align: start;
+    }
+
+    .pot-box {
+      background: rgba(2, 6, 23, 0.42);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 10px;
+    }
+
+    .pot-box.amber { border-color: rgba(245, 158, 11, 0.45); }
+    .pot-box.minus { border-color: rgba(248, 113, 113, 0.45); background: rgba(127, 29, 29, 0.16); }
+    .pot-box.emerald { border-color: rgba(16, 185, 129, 0.45); }
+
+    .pot-box-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .pot-box-val {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
     .winner-banner {
       display: none;
       width: 100%;
@@ -544,6 +585,32 @@
       font-weight: 700;
       color: #FDE68A;
       margin: 4px 0;
+    }
+
+    .winner-won-pill {
+      display: inline-block;
+      margin: 6px auto 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.24);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      color: #FEF3C7;
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .winner-payout-receipt {
+      text-align: start;
+      margin-top: 10px;
+      border: 2px dashed #D97706;
+      border-radius: 16px;
+      padding: 14px;
+      background: #FFFDF7;
+      color: #0F172A;
+    }
+
+    .winner-payout-receipt .receipt-header h3 {
+      color: #92400E;
     }
 
     .winners-pills {
@@ -706,6 +773,66 @@
       font-size: 0.94rem;
     }
 
+    /* Daily Committee */
+    .daily-hero {
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.85), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .daily-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .daily-mini-stat {
+      background: rgba(2, 6, 23, 0.35);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .progress-wrap {
+      background: rgba(2, 6, 23, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald), #34D399);
+      transition: width 0.25s ease;
+    }
+
+    .quick-enroll-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
     /* Mobile Bottom Nav */
     .mobile-nav {
       position: fixed;
@@ -841,6 +968,11 @@
       margin-bottom: 16px;
     }
 
+    .receipt-paper.payout-mode {
+      border-color: #D97706;
+      background: #FFFBEB;
+    }
+
     .receipt-header {
       text-align: center;
       border-bottom: 1.5px solid #CBD5E1;
@@ -852,6 +984,10 @@
       margin: 0;
       color: #064E3B;
       font-size: 1.24rem;
+    }
+
+    .receipt-paper.payout-mode .receipt-header h3 {
+      color: #92400E;
     }
 
     .receipt-row {
@@ -877,6 +1013,12 @@
       border-radius: 10px;
       font-weight: 800;
       display: inline-block;
+    }
+
+    .receipt-stamp.payout-stamp {
+      border-color: #B45309;
+      background: #FEF3C7;
+      color: #92400E;
     }
 
     .preset-banner {
@@ -994,6 +1136,7 @@
           <nav class="desktop-nav" aria-label="Main Menu">
             <button class="nav-pill active" data-tab="wheel" data-i18n="tabWheel">اسپن ویل</button>
             <button class="nav-pill" data-tab="members" data-i18n="tabMembers">ممبرز</button>
+            <button class="nav-pill" data-tab="daily" data-i18n="tabDaily">ڈیلی</button>
             <button class="nav-pill" data-tab="receipts" data-i18n="tabReceipts">رسیدیں</button>
             <button class="nav-pill" data-tab="settings" data-i18n="tabSettings">سیٹنگز</button>
             <button class="nav-pill" id="desktopAdminNav" data-tab="admin" style="display: none;" data-i18n="tabAdmin">ایڈمن</button>
@@ -1017,12 +1160,14 @@
           <div class="stat-value emerald" id="statTotalCommittees">1</div>
         </div>
         <div class="stat-card gold-accent">
-          <div class="stat-label" data-i18n="statTotalMoneyAll">ٹوٹل پیسے (تمام کمیٹیاں)</div>
+          <div class="stat-label" data-i18n="netBalanceLabel">موجودہ خالص بیلنس</div>
           <div class="stat-value gold" id="statTotalMoneyAll">0 روپے</div>
+          <div class="stat-sub minus" id="statTotalMoneySub" style="display: none;"></div>
         </div>
         <div class="stat-card">
           <div class="stat-label" data-i18n="statActiveCollected">اس ماہ جمع شدہ</div>
           <div class="stat-value" id="statCollected">0 روپے (0/0)</div>
+          <div class="stat-sub minus" id="statCollectedSub" style="display: none;"></div>
         </div>
         <div class="stat-card gold-accent">
           <div class="stat-label" data-i18n="statRemainingWheel">ویل پر باقی</div>
@@ -1039,6 +1184,21 @@
               <span id="wheelPoolBadge" class="badge badge-waiting">0</span>
             </div>
 
+            <div class="pot-accounting-strip">
+              <div class="pot-box amber">
+                <div class="pot-box-label" data-i18n="monthlyPotLabel">کمیٹی وڈرا رقم</div>
+                <div class="pot-box-val" id="wheelPotVal" style="color: #FBBF24;">0</div>
+              </div>
+              <div class="pot-box minus">
+                <div class="pot-box-label" data-i18n="totalDisbursedMinusLabel">کل وڈرا (مائنس)</div>
+                <div class="pot-box-val" id="wheelDisbursedVal" dir="ltr" style="color: #FCA5A5;">0</div>
+              </div>
+              <div class="pot-box emerald">
+                <div class="pot-box-label" data-i18n="netBalanceLabel">موجودہ خالص بیلنس</div>
+                <div class="pot-box-val" id="wheelNetBalanceVal" style="color: #34D399;">0</div>
+              </div>
+            </div>
+
             <div class="wheel-wrapper">
               <div class="wheel-pointer"></div>
               <canvas id="wheelCanvas" width="700" height="700"></canvas>
@@ -1051,7 +1211,15 @@
             <div id="winnerBanner" class="winner-banner">
               <div style="font-size: 0.92rem; color: #FCD34D; font-weight: 700;" data-i18n="winnerCongrats">🎉 مبارک ہو! اس بار کی کمیٹی نکلی ہے:</div>
               <div class="winner-name" id="winnerNameText">---</div>
+              <div class="winner-won-pill" id="winnerTotalWonText"></div>
               <div style="font-size: 0.86rem; color: var(--text-soft);" id="winnerMetaText"></div>
+              <div id="winnerEmbeddedReceipt" class="winner-payout-receipt" style="display: none;"></div>
+              <div id="winnerReceiptActions" style="display: none; gap: 8px; flex-wrap: wrap; margin-top: 10px; justify-content: center;">
+                <button type="button" class="btn btn-sm btn-gold" onclick="openWinnerReceiptModal()" data-i18n="payoutReceiptBtn">🧾 وڈرا رسید</button>
+                <button type="button" class="btn btn-sm btn-primary" onclick="printWinnerReceipt()" data-i18n="printPdfBtn">🖨️ پرنٹ / PDF</button>
+                <button type="button" class="btn btn-sm btn-outline" onclick="copyWinnerReceiptText()" data-i18n="copyTextBtn">📋 ٹیکسٹ کاپی</button>
+                <button type="button" class="btn btn-sm btn-whatsapp" onclick="shareWinnerReceiptWhatsApp()" data-i18n="shareWaBtn">📤 شیئر / واٹس ایپ</button>
+              </div>
             </div>
           </div>
 
@@ -1062,6 +1230,7 @@
                 <span class="card-title-text" data-i18n="winnersCardTitle">🏆 کس کس کی کمیٹی نکل چکی ہے</span>
                 <span id="winnersCountBadge" class="badge badge-won">0/0</span>
               </div>
+              <div style="font-size: 0.8rem; color: var(--muted); margin-bottom: 10px;" data-i18n="wheelRemovedNotice"></div>
               <div id="winnersListSummary"></div>
             </div>
 
@@ -1094,6 +1263,8 @@
           </form>
         </div>
 
+        <div id="postWinSummaryBox" style="display: none;"></div>
+
         <div class="card">
           <div class="card-title">
             <span class="card-title-text" data-i18n="membersListTitle">👥 ممبرز کی فہرست</span>
@@ -1105,22 +1276,101 @@
             <button class="chip" data-filter="unpaid" onclick="setMemberFilter('unpaid', this)" data-i18n="filterUnpaid">قسط باقی</button>
             <button class="chip" data-filter="paid" onclick="setMemberFilter('paid', this)" data-i18n="filterPaid">جمع ہو گئی</button>
             <button class="chip" data-filter="not_won" onclick="setMemberFilter('not_won', this)" data-i18n="filterNotWon">کمیٹی باقی</button>
+            <button class="chip" data-filter="winners" onclick="setMemberFilter('winners', this)" data-i18n="filterWinnersLedger">🏆 نکل چکی حساب</button>
           </div>
 
           <div id="membersContainer" class="member-list"></div>
         </div>
       </section>
 
+      <!-- Daily Committee Tab -->
+      <section id="tab-daily" class="section">
+        <div class="card daily-hero">
+          <div class="card-title">
+            <span class="card-title-text" data-i18n="dailySectionTitle">📅 ڈیلی کمیٹی</span>
+            <span id="dailyTargetBadge" class="badge badge-paid">6,000</span>
+          </div>
+          <div style="font-size: 0.88rem; color: #A7F3D0;" data-i18n="dailySubtitle">
+            روزانہ 100 / 200 روپے جمع کریں — ماہانہ کمیٹی کے ٹوٹل میں خودکار شامل ہوگا
+          </div>
+          <div class="daily-stats-row">
+            <div class="daily-mini-stat">
+              <div class="stat-label" data-i18n="dailyTodayLabel">آج جمع</div>
+              <div class="stat-value emerald" id="dailyStatToday">0</div>
+            </div>
+            <div class="daily-mini-stat">
+              <div class="stat-label" data-i18n="dailyCycleTotalLabel">ڈیلی کل جمع</div>
+              <div class="stat-value gold" id="dailyStatCycle">0</div>
+            </div>
+            <div class="daily-mini-stat">
+              <div class="stat-label" data-i18n="dailyMembersCountLabel">ڈیلی ممبرز</div>
+              <div class="stat-value" id="dailyStatMembers">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title"><span class="card-title-text" data-i18n="dailyAddMemberTitle">➕ ڈیلی کمیٹی ممبر شامل کریں</span></h2>
+          <form onsubmit="addDailyMember(event)" class="form-grid two">
+            <div>
+              <label for="dailyNameInput" data-i18n="memberNameLabel">ممبر کا نام *</label>
+              <input id="dailyNameInput" type="text" required />
+            </div>
+            <div>
+              <label for="dailyPhoneInput" data-i18n="memberPhoneLabel">فون نمبر (اختیاری - واٹس ایپ کے لیے)</label>
+              <input id="dailyPhoneInput" type="tel" placeholder="03001234567" dir="ltr" />
+            </div>
+            <div>
+              <label for="dailyRateInput" data-i18n="dailyRateLabel">روزانہ قسط (مثلاً 200 یا 100)</label>
+              <input id="dailyRateInput" type="number" min="1" step="1" value="200" required />
+              <div class="quick-enroll-row" style="margin-top: 8px;">
+                <button type="button" class="chip" onclick="setDailyRatePreset(100)">100</button>
+                <button type="button" class="chip active" onclick="setDailyRatePreset(200)">200</button>
+                <button type="button" class="chip" onclick="setDailyRatePreset(300)">300</button>
+                <button type="button" class="chip" onclick="setDailyRatePreset(500)">500</button>
+              </div>
+            </div>
+            <div style="display: flex; align-items: end;">
+              <button type="submit" class="btn btn-primary" style="width: 100%;" data-i18n="addMemberBtn">شامل کریں</button>
+            </div>
+          </form>
+
+          <div id="dailyQuickEnrollBox" style="display: none; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+            <div style="font-size: 0.85rem; color: var(--text-soft); font-weight: 600;" data-i18n="dailyQuickEnrollTitle">موجودہ ممبر کو ڈیلی میں شامل کریں:</div>
+            <div id="dailyQuickEnrollRow" class="quick-enroll-row"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span class="card-title-text" data-i18n="dailyMembersCountLabel">ڈیلی ممبرز</span>
+            <span id="dailyMembersBadge" class="badge badge-waiting">0</span>
+          </div>
+          <div id="dailyMembersContainer" class="member-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span class="card-title-text" data-i18n="dailyHistoryTitle">📜 ڈیلی وصولیوں کا ریکارڈ</span>
+            <span id="dailyHistoryCountBadge" class="badge badge-paid">0</span>
+          </div>
+          <div id="dailyHistoryList"></div>
+        </div>
+      </section>
+
       <!-- Receipts Tab -->
       <section id="tab-receipts" class="section">
+        <div id="receiptsLedgerHero" class="card daily-hero" style="margin-bottom: 14px;"></div>
         <div class="card">
           <div class="card-title">
             <span class="card-title-text" data-i18n="receiptsTitle">🧾 ادائیگی کی رسیدیں</span>
             <span id="receiptsCountBadge" class="badge badge-paid">0</span>
           </div>
-          <div class="filter-row" id="receiptScopeRow" style="display: none;">
-            <button class="chip active" id="rcpScopeActive" onclick="setReceiptScope(false)">Active</button>
-            <button class="chip" id="rcpScopeAll" onclick="setReceiptScope(true)" data-i18n="allCommittees">تمام کمیٹیاں</button>
+          <div class="filter-row" id="receiptScopeRow">
+            <button class="chip active" id="rcpScopeActive" onclick="setReceiptScope('active')">Active</button>
+            <button class="chip" id="rcpScopeAll" onclick="setReceiptScope('all')" data-i18n="allCommittees">تمام کمیٹیاں</button>
+            <button class="chip" id="rcpScopePayouts" onclick="setReceiptScope('payouts')" data-i18n="payoutReceiptFilterLabel">وڈرا رسیدیں</button>
+            <button class="chip" id="rcpScopeDaily" onclick="setReceiptScope('daily')" data-i18n="dailyPaymentsFilterLabel">ڈیلی ادائیگیاں</button>
           </div>
           <div id="receiptsList"></div>
         </div>
@@ -1165,6 +1415,10 @@
               <input id="settingAmount" type="number" min="1" step="1" required />
             </div>
             <div>
+              <label for="settingTotalMonths" data-i18n="totalMonthsLabel">کل مہینے / مدت (مثلاً 12 سالانہ)</label>
+              <input id="settingTotalMonths" type="number" min="1" max="120" step="1" value="12" required />
+            </div>
+            <div>
               <label for="settingCycle" data-i18n="cycleLabel">موجودہ مہینہ / قسط</label>
               <input id="settingCycle" type="text" />
             </div>
@@ -1188,6 +1442,7 @@
         <!-- Account Security Card -->
         <div class="card">
           <h2 class="card-title"><span class="card-title-text" data-i18n="accountTitle">🔐 اکاؤنٹ اور پاس ورڈ</span></h2>
+          <div class="admin-note" id="accountSyncNote" data-i18n="accountSyncNote" style="margin-bottom: 14px;"></div>
           <form onsubmit="changePassword(event)" class="form-grid two">
             <div>
               <label for="newAuthUsername" data-i18n="usernameLabel">ای میل / سٹور لاگ ان</label>
@@ -1199,6 +1454,7 @@
             </div>
             <div style="grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap;">
               <button type="submit" class="btn btn-info" data-i18n="updateCredentialsBtn">🔑 لاگ ان تفصیلات اپڈیٹ کریں</button>
+              <button type="button" class="btn btn-outline" onclick="exportFullWorkspaceBackup()" data-i18n="exportFullSyncBtn">🔄 مکمل سنک بیک اپ (JSON)</button>
               <button type="button" class="btn btn-danger" onclick="logout()" data-i18n="logoutBtn">🚪 لاگ آؤٹ</button>
             </div>
           </form>
@@ -1259,6 +1515,7 @@
     <nav class="mobile-nav" aria-label="Mobile Navigation">
       <button class="active" data-tab="wheel"><span>🎡</span><span data-i18n="tabWheel">اسپن ویل</span></button>
       <button data-tab="members"><span>👥</span><span data-i18n="tabMembers">ممبرز</span></button>
+      <button data-tab="daily"><span>📅</span><span data-i18n="tabDaily">ڈیلی</span></button>
       <button data-tab="receipts"><span>🧾</span><span data-i18n="tabReceipts">رسیدیں</span></button>
       <button data-tab="settings"><span>⚙️</span><span data-i18n="tabSettings">سیٹنگز</span></button>
       <button id="mobileAdminNav" data-tab="admin" style="display: none;"><span>👑</span><span data-i18n="tabAdmin">ایڈمن</span></button>
@@ -1318,6 +1575,10 @@
           <input id="newCommAmount" type="number" min="1" value="6000" required />
         </div>
         <div>
+          <label for="newCommMonths" data-i18n="totalMonthsLabel">کل مہینے / مدت (مثلاً 12 سالانہ)</label>
+          <input id="newCommMonths" type="number" min="1" max="120" value="12" required />
+        </div>
+        <div>
           <label for="newCommCycle" data-i18n="cycleLabel">مہینہ / قسط</label>
           <input id="newCommCycle" type="text" />
         </div>
@@ -1365,6 +1626,52 @@
     </div>
   </div>
 
+  <!-- Daily Custom Payment Modal -->
+  <div id="dailyPayModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('dailyPayModal')">
+    <div class="modal-box">
+      <div class="card-title">
+        <span class="card-title-text" id="dailyPayModalTitle">📅 ڈیلی رقم درج کریں</span>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('dailyPayModal')">✕</button>
+      </div>
+      <form onsubmit="submitDailyCustomPayment(event)" class="form-grid">
+        <input type="hidden" id="dailyPayMemberId" />
+        <div>
+          <label for="dailyPayAmountInput" data-i18n="dailyAmountInputLabel">رقم</label>
+          <input id="dailyPayAmountInput" type="number" min="1" step="1" required />
+        </div>
+        <div>
+          <label for="dailyPayNoteInput" data-i18n="dailyNoteInputLabel">نوٹ (اختیاری)</label>
+          <input id="dailyPayNoteInput" type="text" />
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 4px;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;" data-i18n="saveBtn">💾 محفوظ کریں</button>
+          <button type="button" class="btn btn-outline" onclick="closeModal('dailyPayModal')" data-i18n="cancelBtn">منسوخ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Daily Rate Modal -->
+  <div id="dailyRateModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('dailyRateModal')">
+    <div class="modal-box">
+      <div class="card-title">
+        <span class="card-title-text" id="dailyRateModalTitle">✏️ روزانہ قسط تبدیل کریں</span>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('dailyRateModal')">✕</button>
+      </div>
+      <form onsubmit="submitDailyRateEdit(event)" class="form-grid">
+        <input type="hidden" id="dailyRateMemberId" />
+        <div>
+          <label for="dailyRateEditInput" data-i18n="dailyRateLabel">روزانہ قسط (مثلاً 200 یا 100)</label>
+          <input id="dailyRateEditInput" type="number" min="1" step="1" required />
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 4px;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;" data-i18n="saveBtn">💾 محفوظ کریں</button>
+          <button type="button" class="btn btn-outline" onclick="closeModal('dailyRateModal')" data-i18n="cancelBtn">منسوخ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Reminder Modal -->
   <div id="reminderModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('reminderModal')">
     <div class="modal-box">
@@ -1390,16 +1697,17 @@
       <div class="receipt-paper" id="receiptPaper">
         <div class="receipt-header">
           <h3 id="rcpCommittee">Committee</h3>
-          <small style="color: #475569;" data-i18n="officialReceiptSub">باضابطہ ادائیگی کی رسید</small>
+          <small id="rcpOfficialSub" style="color: #475569;" data-i18n="officialReceiptSub">باضابطہ ادائیگی کی رسید</small>
         </div>
         <div class="receipt-row"><span data-i18n="rcpNoLabel">رسید نمبر:</span><strong id="rcpNumber" dir="ltr"></strong></div>
         <div class="receipt-row"><span data-i18n="rcpDateLabel">تاریخ:</span><strong id="rcpDate"></strong></div>
         <div class="receipt-row"><span data-i18n="rcpMemberLabel">ممبر کا نام:</span><strong id="rcpMember" class="font-nastaliq"></strong></div>
         <div class="receipt-row"><span data-i18n="rcpCycleLabel">مہینہ / قسط:</span><strong id="rcpCycle"></strong></div>
-        <div class="receipt-row"><span data-i18n="rcpAmountLabel">وصول شدہ رقم:</span><strong id="rcpAmount" style="color: #047857; font-size: 1.08rem;"></strong></div>
+        <div class="receipt-row"><span id="rcpAmountLabel" data-i18n="rcpAmountLabel">وصول شدہ رقم:</span><strong id="rcpAmount" style="color: #047857; font-size: 1.08rem;"></strong></div>
+        <div class="receipt-row" id="rcpMinusRow" style="display: none;"><span data-i18n="totalDisbursedMinusLabel">کل وڈرا (مائنس):</span><strong id="rcpMinusAmount" dir="ltr" style="color: #B91C1C;"></strong></div>
         <div class="receipt-row"><span data-i18n="rcpStatusLabel">اسٹیٹس:</span><strong id="rcpStatus" style="color: #047857;">جمع ہو گئی</strong></div>
         <div style="text-align: center;">
-          <span class="receipt-stamp" data-i18n="rcpStamp">✓ جمع ہو گئی (ادا شدہ)</span>
+          <span class="receipt-stamp" id="rcpStampEl" data-i18n="rcpStamp">✓ جمع ہو گئی (ادا شدہ)</span>
         </div>
       </div>
       <div class="no-print" style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -1450,6 +1758,7 @@
         logoutBtn: '🚪 لاگ آؤٹ',
         tabWheel: 'اسپن ویل',
         tabMembers: 'ممبرز',
+        tabDaily: 'ڈیلی',
         tabReceipts: 'رسیدیں',
         tabSettings: 'سیٹنگز',
         tabAdmin: 'ایڈمن',
@@ -1522,6 +1831,8 @@
         importBackupBtn: '⬆️ بیک اپ بحال کریں',
         resetAllBtn: '🗑️ مکمل ڈیٹا ری سیٹ',
         accountTitle: '🔐 اکاؤنٹ اور پاس ورڈ',
+        accountSyncNote: '💡 تمام ڈیٹا اس براؤزر میں مستقل محفوظ رہتا ہے۔ دوسرے موبائل پر اسی ای میل (drbilalsajidbhutta@gmail.com) کے ساتھ خودکار کلاؤڈ سنک کے لیے Android / Cloud ایپ استعمال کریں، یا یہاں سے "مکمل سنک بیک اپ" فائل دوسرے براؤزر میں امپورٹ کریں۔',
+        exportFullSyncBtn: '🔄 مکمل سنک بیک اپ (JSON)',
         updateCredentialsBtn: '🔑 لاگ ان تفصیلات اپڈیٹ کریں',
         editMemberTitle: '✏️ ممبر کی تفصیلات ایڈٹ کریں',
         committeeStatusLabel: 'کمیٹی اسٹیٹس',
@@ -1562,7 +1873,56 @@
         defaultCurrency: 'روپے',
         defaultCommitteeName: 'ماہانہ فیملی کمیٹی',
         defaultCycle: 'دسمبر 2026',
-        remainingSuffix: 'باقی'
+        remainingSuffix: 'باقی',
+        dailySectionTitle: '📅 ڈیلی کمیٹی',
+        dailySubtitle: 'روزانہ 100 / 200 روپے جمع کریں — ماہانہ کمیٹی کے ٹوٹل میں خودکار شامل ہوگا',
+        dailyTodayLabel: 'آج جمع',
+        dailyCycleTotalLabel: 'ڈیلی کل جمع',
+        dailyMembersCountLabel: 'ڈیلی ممبرز',
+        dailyRateLabel: 'روزانہ قسط (مثلاً 200 یا 100)',
+        dailyAddMemberTitle: '➕ ڈیلی کمیٹی ممبر شامل کریں',
+        dailyQuickEnrollTitle: 'موجودہ ممبر کو ڈیلی میں شامل کریں:',
+        dailyCollectBtnPrefix: '+ جمع',
+        dailyCustomCollectBtn: 'دیگر رقم',
+        dailyPaidTodayBadge: '✓ آج جمع',
+        dailyPendingTodayBadge: '⏳ آج باقی',
+        dailyProgressLabel: 'ماہانہ جمع:',
+        dailyRemainingLabel: 'باقی:',
+        dailyHistoryTitle: '📜 ڈیلی وصولیوں کا ریکارڈ',
+        dailyEmptyMembers: 'ابھی کوئی ڈیلی کمیٹی ممبر شامل نہیں۔ اوپر سے نیا ممبر شامل کریں یا موجودہ ممبر منتخب کریں۔',
+        dailyEmptyHistory: 'ابھی تک کوئی ڈیلی ادائیگی درج نہیں ہوئی۔',
+        dailyAmountInputLabel: 'رقم',
+        dailyNoteInputLabel: 'نوٹ (اختیاری)',
+        dailyRemovePlanBtn: 'ڈیلی سے ہٹائیں',
+        dailySyncedBadge: 'ڈیلی سنک',
+        dailyPaymentsFilterLabel: 'ڈیلی ادائیگیاں',
+        totalMonthsLabel: 'کل مہینے / مدت (مثلاً 12 سالانہ)',
+        monthsSuffix: 'ماہ',
+        filterWinnersLedger: '🏆 نکل چکی حساب',
+        postWinSectionTitle: '🏆 کمیٹی نکل چکی — ماہانہ قسطوں کا حساب',
+        postWinSummaryDue: 'اس ماہ قسط باقی:',
+        postWinSummaryPaid: 'اس ماہ جمع:',
+        postWinAllClear: 'اس ماہ تمام فاتحین کی قسط جمع ✓',
+        postWinRuleNote: 'سالانہ کمیٹی کے مطابق کمیٹی نکلنے کے بعد بھی ہر ماہ قسط جمع کروانا لازم ہے۔',
+        fullTermPaidLabel: 'کل ادا شدہ:',
+        fullTermRemainingLabel: 'باقی حساب:',
+        monthsCompletedLabel: 'قسطیں:',
+        wonDrawBadgePrefix: 'ڈرا',
+        thisMonthPaidShort: '✓ اس ماہ جمع',
+        thisMonthDueShort: '⏳ اس ماہ قسط باقی',
+        wheelRemovedNotice: 'کمیٹی نکلنے کے بعد ممبر خودکار طریقے سے ویل سے ہٹ جاتا ہے، لیکن باقی ماہانہ قسطیں ممبرز ٹیب میں جاری رہتی ہیں۔',
+        monthlyPotLabel: 'کمیٹی وڈرا رقم',
+        totalDisbursedMinusLabel: 'کل وڈرا (مائنس)',
+        netBalanceLabel: 'موجودہ خالص بیلنس',
+        grossCollectedLabel: 'کل جمع شدہ',
+        payoutReceiptFilterLabel: 'وڈرا رسیدیں',
+        officialPayoutReceiptSub: 'باضابطہ کمیٹی وڈرا رسید',
+        receiptWonAmountLabel: 'جیتی ہوئی کمیٹی رقم:',
+        payoutReceiptStampText: '🏆 کمیٹی نکل چکی — رقم ادا کر دی گئی',
+        payoutReceiptBtn: '🧾 وڈرا رسید',
+        totalWonPrefix: 'کل ون:',
+        payoutMinusNotePrefix: 'ماہانہ پول سے مائنس:',
+        payoutReceiptsEmpty: 'ابھی تک کوئی وڈرا رسید موجود نہیں۔ اسپن ویل گھما کر فاتح کا اعلان کریں۔'
       },
       en: {
         langToggle: '🌐 اردو',
@@ -1585,8 +1945,9 @@
         passwordLabel: 'Password / PIN',
         newPasswordLabel: 'New Password / PIN',
         logoutBtn: '🚪 Logout',
-        tabWheel: 'Spin Wheel',
+        tabWheel: 'Wheel',
         tabMembers: 'Members',
+        tabDaily: 'Daily',
         tabReceipts: 'Receipts',
         tabSettings: 'Settings',
         tabAdmin: 'Admin',
@@ -1659,6 +2020,8 @@
         importBackupBtn: '⬆️ Restore Backup',
         resetAllBtn: '🗑️ Reset All Data',
         accountTitle: '🔐 Account & Password',
+        accountSyncNote: '💡 All data stays saved in this browser. For automatic real-time same-email sync across different devices (e.g. drbilalsajidbhutta@gmail.com), use the Android / Cloud App, or export the Full Sync Backup JSON here and restore it on another browser.',
+        exportFullSyncBtn: '🔄 Export Full Sync (JSON)',
         updateCredentialsBtn: '🔑 Update Login Credentials',
         editMemberTitle: '✏️ Edit Member Details',
         committeeStatusLabel: 'Draw Status',
@@ -1699,12 +2062,138 @@
         defaultCurrency: 'PKR',
         defaultCommitteeName: 'Monthly Family Committee',
         defaultCycle: 'Dec 2026',
-        remainingSuffix: 'left'
+        remainingSuffix: 'left',
+        dailySectionTitle: '📅 Daily Committee',
+        dailySubtitle: 'Collect 100 / 200 daily — automatically adds into the monthly committee subtotal',
+        dailyTodayLabel: 'Today',
+        dailyCycleTotalLabel: 'Daily Total',
+        dailyMembersCountLabel: 'Daily Members',
+        dailyRateLabel: 'Daily Amount (e.g. 200 or 100)',
+        dailyAddMemberTitle: '➕ Add Daily Committee Member',
+        dailyQuickEnrollTitle: 'Add existing monthly member to Daily:',
+        dailyCollectBtnPrefix: '+ Collect',
+        dailyCustomCollectBtn: 'Custom',
+        dailyPaidTodayBadge: '✓ Paid Today',
+        dailyPendingTodayBadge: '⏳ Due Today',
+        dailyProgressLabel: 'Cycle Paid:',
+        dailyRemainingLabel: 'Left:',
+        dailyHistoryTitle: '📜 Daily Collection History',
+        dailyEmptyMembers: 'No daily committee members yet. Add a member above or pick an existing member.',
+        dailyEmptyHistory: 'No daily payments recorded yet.',
+        dailyAmountInputLabel: 'Amount',
+        dailyNoteInputLabel: 'Note (Optional)',
+        dailyRemovePlanBtn: 'Remove Daily',
+        dailySyncedBadge: 'Daily Plan',
+        dailyPaymentsFilterLabel: 'Daily Payments',
+        totalMonthsLabel: 'Total Months / Term (e.g. 12 for 1 Year)',
+        monthsSuffix: 'months',
+        filterWinnersLedger: '🏆 Winners Due / Ledger',
+        postWinSectionTitle: '🏆 Post-Win Monthly Installments Ledger',
+        postWinSummaryDue: 'Due This Month:',
+        postWinSummaryPaid: 'Paid This Month:',
+        postWinAllClear: 'All winners paid this month ✓',
+        postWinRuleNote: 'Even after winning the draw, members continue paying monthly installments until the full committee term finishes.',
+        fullTermPaidLabel: 'Total Paid:',
+        fullTermRemainingLabel: 'Remaining:',
+        monthsCompletedLabel: 'Installments:',
+        wonDrawBadgePrefix: 'Draw',
+        thisMonthPaidShort: '✓ Paid This Month',
+        thisMonthDueShort: '⏳ Installment Due',
+        wheelRemovedNotice: 'Once announced as a winner, the member is removed from the Spin Wheel while post-win monthly payments stay tracked.',
+        monthlyPotLabel: 'Committee Pot / Draw',
+        totalDisbursedMinusLabel: 'Payouts (Minus)',
+        netBalanceLabel: 'Net Balance',
+        grossCollectedLabel: 'Total Collected',
+        payoutReceiptFilterLabel: 'Winner Payouts',
+        officialPayoutReceiptSub: 'Official Committee Payout Receipt',
+        receiptWonAmountLabel: 'Total Won (Committee Pot):',
+        payoutReceiptStampText: '🏆 COMMITTEE DRAWN & DISBURSED',
+        payoutReceiptBtn: '🧾 Payout Receipt',
+        totalWonPrefix: 'Total Won:',
+        payoutMinusNotePrefix: 'Deducted from pool:',
+        payoutReceiptsEmpty: 'No winner payout receipts yet. Spin the wheel to draw a winner.'
       }
     };
 
     function uid() {
       return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function todayDateKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function effectiveDrawReceiptNumber(d, fallbackNum) {
+      if (d && d.receiptNumber && String(d.receiptNumber).trim()) {
+        return String(d.receiptNumber).trim();
+      }
+      const seq = Number(fallbackNum || d?.round || 1);
+      return 'WIN-' + String(Math.max(1, seq)).padStart(4, '0');
+    }
+
+    function ensureCommitteeShape(c) {
+      if (!c) return c;
+      c.totalMonths = Math.max(1, Math.min(120, Math.round(Number(c.totalMonths) || 12)));
+      if (!Array.isArray(c.members)) c.members = [];
+      if (!Array.isArray(c.drawHistory)) c.drawHistory = [];
+      if (!Array.isArray(c.receipts)) c.receipts = [];
+      if (!Array.isArray(c.dailyPayments)) c.dailyPayments = [];
+      c.members.forEach(m => {
+        m.dailyPlan = !!m.dailyPlan;
+        m.dailyAmount = Number(m.dailyAmount) > 0 ? Number(m.dailyAmount) : 200;
+        m.dailyPaidTotal = Number(m.dailyPaidTotal) >= 0 ? Number(m.dailyPaidTotal) : 0;
+      });
+      c.drawHistory.forEach((d, idx) => {
+        if (!d.poolAmount || Number(d.poolAmount) <= 0) {
+          d.poolAmount = c.members.length * (Number(c.amount) || 0);
+        }
+        if (!d.receiptNumber) {
+          d.receiptNumber = effectiveDrawReceiptNumber(d, d.round || (c.drawHistory.length - idx));
+        }
+      });
+      return c;
+    }
+
+    function calcCommitteeCollected(comm) {
+      const rcpts = (comm?.receipts || []).reduce((s, r) => s + Number(r.amount || 0), 0);
+      const daily = (comm?.dailyPayments || []).reduce((s, p) => s + Number(p.amount || 0), 0);
+      return rcpts + daily;
+    }
+
+    function calcCommitteeDisbursed(comm) {
+      return (comm?.drawHistory || []).reduce((s, d) => s + Number(d.poolAmount || 0), 0);
+    }
+
+    function getMemberTermLedger(c, m) {
+      const monthlyTarget = Math.max(1, Number(c.amount) || 6000);
+      const totalMonths = Math.max(1, Math.min(120, Math.round(Number(c.totalMonths) || 12)));
+      const fullTermTarget = monthlyTarget * totalMonths;
+      const receiptsSum = (c.receipts || [])
+        .filter(r => String(r.memberId) === String(m.id))
+        .reduce((s, r) => s + Number(r.amount || 0), 0);
+      const dailySum = (c.dailyPayments || [])
+        .filter(p => String(p.memberId) === String(m.id))
+        .reduce((s, p) => s + Number(p.amount || 0), 0);
+      const combined = receiptsSum + dailySum;
+      const totalPaidAllTime = combined > 0 ? combined : (m.paid ? monthlyTarget : 0);
+      const remainingBalance = Math.max(0, fullTermTarget - totalPaidAllTime);
+      const monthsPaidCount = Math.min(totalMonths, Math.floor(totalPaidAllTime / monthlyTarget));
+      const wonDraws = (c.drawHistory || []).filter(d => String(d.memberId) === String(m.id));
+      const wonDraw = wonDraws[0] || null;
+      const totalWonAmount = wonDraws.reduce((s, d) => s + Number(d.poolAmount || 0), 0);
+      return {
+        totalPaidAllTime,
+        fullTermTarget,
+        remainingBalance,
+        monthsPaidCount,
+        totalMonths,
+        wonDraw,
+        totalWonAmount
+      };
     }
 
     function makeDefaultState(lang = 'ur') {
@@ -1719,12 +2208,14 @@
             id: cId,
             name: t.defaultCommitteeName,
             amount: 6000,
+            totalMonths: 12,
             cycle: t.defaultCycle,
             currency: t.defaultCurrency,
             amountCustomized: false,
             members: [],
             drawHistory: [],
-            receipts: []
+            receipts: [],
+            dailyPayments: []
           }
         ]
       };
@@ -1831,7 +2322,7 @@
     let authMode = Object.keys(store.users).length === 0 ? 'register' : 'login';
     let state = activeUserId ? store.users[activeUserId].data : makeDefaultState(store.uiLanguage || 'ur');
     let memberFilter = 'all';
-    let showAllReceipts = false;
+    let receiptScope = 'active';
     let adminSubTab = 'stores';
     let inspectedAdminUserId = null;
     let currentRotation = 0;
@@ -1854,7 +2345,8 @@
     }
 
     function getActiveCommittee() {
-      return state.committees.find(c => c.id === state.activeCommitteeId) || state.committees[0];
+      const c = state.committees.find(x => x.id === state.activeCommitteeId) || state.committees[0];
+      return ensureCommitteeShape(c);
     }
 
     function saveStore() {
@@ -2085,6 +2577,14 @@
       return Number(num || 0).toLocaleString('en-US') + ' ' + cur;
     }
 
+    function formatSignedMoney(num, currencyOverride) {
+      const n = Number(num || 0);
+      const c = getActiveCommittee();
+      const cur = currencyOverride || c.currency || tr('defaultCurrency');
+      const prefix = n < 0 ? '-' : (n > 0 ? '+' : '');
+      return prefix + Math.abs(n).toLocaleString('en-US') + ' ' + cur;
+    }
+
     function formatDate(ts) {
       const locale = state.language === 'en' ? 'en-US' : 'ur-PK';
       return new Date(ts).toLocaleString(locale, {
@@ -2110,7 +2610,10 @@
 
     function selectCommittee(id) {
       state.activeCommitteeId = id;
+      latestWinnerReceipt = null;
       document.getElementById('winnerBanner').classList.remove('show');
+      document.getElementById('winnerEmbeddedReceipt').style.display = 'none';
+      document.getElementById('winnerReceiptActions').style.display = 'none';
       saveState();
       syncSettingsInputs();
       renderAll();
@@ -2119,6 +2622,7 @@
     function openNewCommitteeModal() {
       document.getElementById('newCommName').value = '';
       document.getElementById('newCommAmount').value = '6000';
+      document.getElementById('newCommMonths').value = '12';
       document.getElementById('newCommCycle').value = tr('defaultCycle');
       document.getElementById('newCommCurrency').value = tr('defaultCurrency');
       document.getElementById('newCommitteeModal').classList.add('open');
@@ -2129,23 +2633,26 @@
       const name = document.getElementById('newCommName').value.trim();
       if (!name) return;
       const amount = Math.max(1, Number(document.getElementById('newCommAmount').value) || 6000);
+      const totalMonths = Math.max(1, Math.min(120, Math.round(Number(document.getElementById('newCommMonths').value) || 12)));
       const cycle = document.getElementById('newCommCycle').value.trim() || tr('defaultCycle');
       const currency = document.getElementById('newCommCurrency').value.trim() || tr('defaultCurrency');
       const newComm = {
         id: 'comm_' + uid(),
         name,
         amount,
+        totalMonths,
         cycle,
         currency,
         amountCustomized: true,
         members: [],
         drawHistory: [],
-        receipts: []
+        receipts: [],
+        dailyPayments: []
       };
       state.committees.push(newComm);
       state.activeCommitteeId = newComm.id;
       saveState();
-      logActivity('COMMITTEE_CREATED', `Created committee "${name}"`, `${amount} ${currency} • ${cycle}`);
+      logActivity('COMMITTEE_CREATED', `Created committee "${name}"`, `${amount} ${currency} • ${totalMonths} mo • ${cycle}`);
       closeModal('newCommitteeModal');
       syncSettingsInputs();
       renderAll();
@@ -2174,6 +2681,7 @@
       const c = getActiveCommittee();
       document.getElementById('settingName').value = c.name;
       document.getElementById('settingAmount').value = c.amount;
+      document.getElementById('settingTotalMonths').value = c.totalMonths || 12;
       document.getElementById('settingCycle').value = c.cycle || '';
       document.getElementById('settingCurrency').value = c.currency || tr('defaultCurrency');
       document.getElementById('legacyAmountNotice').style.display = Number(c.amount) === 10000 ? 'flex' : 'none';
@@ -2197,13 +2705,14 @@
       const c = getActiveCommittee();
       c.name = document.getElementById('settingName').value.trim() || tr('defaultCommitteeName');
       c.amount = Math.max(1, Number(document.getElementById('settingAmount').value) || 6000);
+      c.totalMonths = Math.max(1, Math.min(120, Math.round(Number(document.getElementById('settingTotalMonths').value) || 12)));
       c.cycle = document.getElementById('settingCycle').value.trim() || tr('defaultCycle');
       c.currency = document.getElementById('settingCurrency').value.trim() || tr('defaultCurrency');
       c.amountCustomized = true;
 
       syncActiveReceiptsWithSettings();
       saveState();
-      logActivity('COMMITTEE_UPDATED', `Updated "${c.name}"`, `${c.amount} ${c.currency} • ${c.cycle}`);
+      logActivity('COMMITTEE_UPDATED', `Updated "${c.name}"`, `${c.amount} ${c.currency} • ${c.totalMonths} mo • ${c.cycle}`);
       syncSettingsInputs();
       renderAll();
       showToast(state.language === 'en' ? 'Settings saved & synced!' : 'سیٹنگز محفوظ ہو گئیں!');
@@ -2237,6 +2746,9 @@
         paid: false,
         won: false,
         lastReceiptId: null,
+        dailyPlan: false,
+        dailyAmount: 200,
+        dailyPaidTotal: 0,
         createdAt: Date.now()
       });
       nameEl.value = '';
@@ -2245,6 +2757,162 @@
       logActivity('MEMBER_ADDED', `Added member "${name}"`, `${c.name}${phone ? ' • ' + phone : ''}`);
       renderAll();
       showToast(state.language === 'en' ? `Added ${name}` : `${name} کو شامل کر دیا گیا`);
+    }
+
+    function setDailyRatePreset(val) {
+      const inp = document.getElementById('dailyRateInput');
+      if (inp) inp.value = String(val);
+    }
+
+    function addDailyMember(e) {
+      e.preventDefault();
+      const c = getActiveCommittee();
+      const nameEl = document.getElementById('dailyNameInput');
+      const phoneEl = document.getElementById('dailyPhoneInput');
+      const rateEl = document.getElementById('dailyRateInput');
+      const name = nameEl.value.trim();
+      const phone = phoneEl.value.trim();
+      const dailyAmount = Math.max(1, Number(rateEl.value) || 200);
+      if (!name) return;
+
+      c.members.push({
+        id: uid(),
+        name,
+        phone,
+        paid: false,
+        won: false,
+        lastReceiptId: null,
+        dailyPlan: true,
+        dailyAmount,
+        dailyPaidTotal: 0,
+        createdAt: Date.now()
+      });
+      nameEl.value = '';
+      phoneEl.value = '';
+      saveState();
+      logActivity('DAILY_ENROLLED', `Added daily member "${name}"`, `${c.name} • ${dailyAmount} ${c.currency}/day`);
+      renderAll();
+      showToast(state.language === 'en' ? `Added ${name} to Daily` : `${name} ڈیلی کمیٹی میں شامل ہو گئے`);
+    }
+
+    function enrollMemberInDaily(memberId) {
+      const c = getActiveCommittee();
+      const m = c.members.find(x => x.id === memberId);
+      if (!m) return;
+      const rate = Math.max(1, Number(document.getElementById('dailyRateInput')?.value) || 200);
+      m.dailyPlan = true;
+      m.dailyAmount = rate;
+      saveState();
+      logActivity('DAILY_ENROLLED', `Enrolled "${m.name}" in Daily`, `${c.name} • ${rate} ${c.currency}/day`);
+      renderAll();
+    }
+
+    function removeMemberFromDaily(memberId) {
+      const c = getActiveCommittee();
+      const m = c.members.find(x => x.id === memberId);
+      if (!m) return;
+      m.dailyPlan = false;
+      saveState();
+      logActivity('MEMBER_EDITED', `Removed "${m.name}" from Daily plan`, c.name);
+      renderAll();
+    }
+
+    function openDailyRateModal(memberId) {
+      const c = getActiveCommittee();
+      const m = c.members.find(x => x.id === memberId);
+      if (!m) return;
+      document.getElementById('dailyRateMemberId').value = m.id;
+      document.getElementById('dailyRateEditInput').value = m.dailyAmount || 200;
+      document.getElementById('dailyRateModal').classList.add('open');
+    }
+
+    function submitDailyRateEdit(e) {
+      e.preventDefault();
+      const c = getActiveCommittee();
+      const id = document.getElementById('dailyRateMemberId').value;
+      const newRate = Math.max(1, Number(document.getElementById('dailyRateEditInput').value) || 200);
+      const m = c.members.find(x => x.id === id);
+      if (!m) return;
+      m.dailyAmount = newRate;
+      m.dailyPlan = true;
+      saveState();
+      logActivity('MEMBER_EDITED', `Updated daily rate for "${m.name}"`, `${newRate} ${c.currency}`);
+      closeModal('dailyRateModal');
+      renderAll();
+    }
+
+    function openDailyPayModal(memberId) {
+      const c = getActiveCommittee();
+      const m = c.members.find(x => x.id === memberId);
+      if (!m) return;
+      document.getElementById('dailyPayMemberId').value = m.id;
+      document.getElementById('dailyPayAmountInput').value = m.dailyAmount || 200;
+      document.getElementById('dailyPayNoteInput').value = '';
+      document.getElementById('dailyPayModal').classList.add('open');
+    }
+
+    function submitDailyCustomPayment(e) {
+      e.preventDefault();
+      const id = document.getElementById('dailyPayMemberId').value;
+      const amt = Math.max(1, Number(document.getElementById('dailyPayAmountInput').value) || 0);
+      const note = document.getElementById('dailyPayNoteInput').value.trim();
+      if (!amt) return;
+      closeModal('dailyPayModal');
+      recordDailyPayment(id, amt, note);
+    }
+
+    function recordDailyPayment(memberId, amountOverride, note = '') {
+      const c = getActiveCommittee();
+      const m = c.members.find(x => x.id === memberId);
+      if (!m) return;
+      const amt = Math.max(1, Number(amountOverride || m.dailyAmount || 200));
+      const dlyNum = `DLY-${String(state.receiptSeq).padStart(4, '0')}`;
+      state.receiptSeq += 1;
+      const dateKey = todayDateKey();
+
+      const entry = {
+        id: uid(),
+        receiptNumber: dlyNum,
+        memberId: m.id,
+        memberName: m.name,
+        committeeName: c.name,
+        cycle: c.cycle,
+        dateKey,
+        amount: amt,
+        currency: c.currency,
+        note,
+        createdAt: Date.now()
+      };
+      c.dailyPayments.unshift(entry);
+      m.dailyPaidTotal = (Number(m.dailyPaidTotal) || 0) + amt;
+      if (m.dailyPaidTotal >= c.amount) {
+        m.paid = true;
+      }
+      saveState();
+      logActivity('DAILY_PAYMENT', `Daily +${amt} from "${m.name}" (${dlyNum})`, `${c.name} • Total: ${m.dailyPaidTotal}/${c.amount}`);
+      renderAll();
+      showToast(`${m.name}: +${formatMoney(amt, c.currency)}`);
+    }
+
+    function deleteDailyPayment(paymentId) {
+      const c = getActiveCommittee();
+      const p = c.dailyPayments.find(x => x.id === paymentId);
+      if (!p) return;
+      const msg = state.language === 'en'
+        ? `Remove daily payment of ${formatMoney(p.amount, p.currency)} for "${p.memberName}"?`
+        : `کیا آپ "${p.memberName}" کی ${formatMoney(p.amount, p.currency)} کی ڈیلی ادائیگی واپس لینا چاہتے ہیں؟`;
+      if (!confirm(msg)) return;
+      c.dailyPayments = c.dailyPayments.filter(x => x.id !== paymentId);
+      const m = c.members.find(x => x.id === p.memberId);
+      if (m) {
+        m.dailyPaidTotal = Math.max(0, (Number(m.dailyPaidTotal) || 0) - Number(p.amount || 0));
+        if (m.dailyPaidTotal < c.amount && !m.lastReceiptId) {
+          m.paid = false;
+        }
+      }
+      saveState();
+      logActivity('DAILY_PAYMENT_DELETED', `Removed daily payment ${p.receiptNumber}`, `${p.memberName} • ${p.amount} ${p.currency}`);
+      renderAll();
     }
 
     function openEditMemberModal(id) {
@@ -2305,26 +2973,34 @@
 
       if (!m.paid) {
         m.paid = true;
-        const rcpNum = `RCP-${String(state.receiptSeq).padStart(4, '0')}`;
-        state.receiptSeq += 1;
-        const receipt = {
-          id: uid(),
-          receiptNumber: rcpNum,
-          memberId: m.id,
-          memberName: m.name,
-          committeeName: c.name,
-          cycle: c.cycle,
-          amount: c.amount,
-          currency: c.currency,
-          status: state.language === 'en' ? 'Paid' : 'جمع ہو گئی',
-          createdAt: Date.now()
-        };
-        m.lastReceiptId = receipt.id;
-        c.receipts.unshift(receipt);
-        saveState();
-        logActivity('PAYMENT_PAID', `Marked "${m.name}" paid (${rcpNum})`, `${c.name} • ${c.amount} ${c.currency}`);
-        renderAll();
-        openReceiptModal(receipt.id, c.id);
+        const alreadyDaily = Number(m.dailyPaidTotal) || 0;
+        const remaining = Math.max(0, c.amount - alreadyDaily);
+        if (remaining > 0) {
+          const rcpNum = `RCP-${String(state.receiptSeq).padStart(4, '0')}`;
+          state.receiptSeq += 1;
+          const receipt = {
+            id: uid(),
+            receiptNumber: rcpNum,
+            memberId: m.id,
+            memberName: m.name,
+            committeeName: c.name,
+            cycle: c.cycle,
+            amount: remaining,
+            currency: c.currency,
+            status: state.language === 'en' ? 'Paid' : 'جمع ہو گئی',
+            createdAt: Date.now()
+          };
+          m.lastReceiptId = receipt.id;
+          c.receipts.unshift(receipt);
+          saveState();
+          logActivity('PAYMENT_PAID', `Marked "${m.name}" paid (${rcpNum})`, `${c.name} • ${remaining} ${c.currency}`);
+          renderAll();
+          openReceiptModal(receipt.id, c.id);
+        } else {
+          saveState();
+          logActivity('PAYMENT_PAID', `Marked "${m.name}" paid via Daily totals`, c.name);
+          renderAll();
+        }
       } else {
         m.paid = false;
         if (m.lastReceiptId) {
@@ -2339,13 +3015,16 @@
 
     function startNewMonthCycle() {
       const c = getActiveCommittee();
-      const promptText = state.language === 'en' ? 'Enter new month/cycle label:' : 'نئے مہینے یا قسط کا نام لکھیں:';
+      const promptText = state.language === 'en'
+        ? 'All members (including drawn winners) will be reset to Pending so post-win monthly installments keep tracking.\nEnter new month/cycle label:'
+        : 'تمام ممبرز (بشمول جن کی کمیٹی نکل چکی ہے) کی اس ماہ کی قسط "باقی ہے" ہو جائے گی تاکہ نکلنے کے بعد والی اقساط کا حساب جاری رہے۔\nنئے مہینے یا قسط کا نام لکھیں:';
       const nextCycle = prompt(promptText, c.cycle);
       if (nextCycle === null) return;
       if (nextCycle.trim()) c.cycle = nextCycle.trim();
       c.members.forEach(m => {
         m.paid = false;
         m.lastReceiptId = null;
+        m.dailyPaidTotal = 0;
       });
       saveState();
       logActivity('NEW_CYCLE', `Started new cycle "${c.cycle}"`, c.name);
@@ -2355,15 +3034,18 @@
 
     function setMemberFilter(filter, btn) {
       memberFilter = filter;
-      document.querySelectorAll('.filter-row .chip').forEach(c => c.classList.remove('active'));
-      if (btn) btn.classList.add('active');
+      document.querySelectorAll('#tab-members .filter-row .chip').forEach(c => {
+        c.classList.toggle('active', c.dataset.filter === filter);
+      });
       renderMembers();
     }
 
-    function setReceiptScope(all) {
-      showAllReceipts = all;
-      document.getElementById('rcpScopeActive').classList.toggle('active', !all);
-      document.getElementById('rcpScopeAll').classList.toggle('active', all);
+    function setReceiptScope(scope) {
+      receiptScope = scope;
+      document.getElementById('rcpScopeActive').classList.toggle('active', scope === 'active');
+      document.getElementById('rcpScopeAll').classList.toggle('active', scope === 'all');
+      document.getElementById('rcpScopePayouts').classList.toggle('active', scope === 'payouts');
+      document.getElementById('rcpScopeDaily').classList.toggle('active', scope === 'daily');
       renderReceipts();
     }
 
@@ -2378,12 +3060,32 @@
 
     function openReminderModal(memberId) {
       const c = getActiveCommittee();
-      const m = c.members.find(x => x.id === memberId);
+      const m = c.members.find(x => String(x.id) === String(memberId));
       if (!m) return;
-      const amtStr = formatMoney(c.amount, c.currency);
-      const msg = state.language === 'en'
-        ? `Assalam-o-Alaikum ${m.name},\nThis is a reminder for "${c.name}" (${c.cycle}) installment of ${amtStr}.\nPlease submit your payment on time. Thank you!`
-        : `السلام علیکم ${m.name}!\nکمیٹی "${c.name}" (${c.cycle}) کی قسط ${amtStr} جمع کروانے کی یاد دہانی۔\nبراہِ کرم اپنی قسط بروقت جمع کروا دیں۔ شکریہ!`;
+      let msg;
+      if (m.dailyPlan) {
+        const dailyStr = formatMoney(m.dailyAmount || 200, c.currency);
+        const paidStr = formatMoney(m.dailyPaidTotal || 0, c.currency);
+        const targetStr = formatMoney(c.amount, c.currency);
+        const remStr = formatMoney(Math.max(0, c.amount - (m.dailyPaidTotal || 0)), c.currency);
+        msg = state.language === 'en'
+          ? `Assalam-o-Alaikum ${m.name},\nDaily reminder for "${c.name}" (${c.cycle}):\n• Daily Installment: ${dailyStr}\n• Paid So Far: ${paidStr} / ${targetStr}\n• Remaining: ${remStr}\nPlease submit today's installment. Thank you!`
+          : `السلام علیکم ${m.name}!\nڈیلی کمیٹی "${c.name}" (${c.cycle}) کی یاد دہانی:\n• روزانہ قسط: ${dailyStr}\n• اب تک کل جمع: ${paidStr} / ${targetStr}\n• باقی رقم: ${remStr}\nبراہِ کرم آج کی قسط جمع کروا دیں۔ شکریہ!`;
+      } else if (m.won) {
+        const ledger = getMemberTermLedger(c, m);
+        const amtStr = formatMoney(c.amount, c.currency);
+        const paidStr = formatMoney(ledger.totalPaidAllTime, c.currency);
+        const fullStr = formatMoney(ledger.fullTermTarget, c.currency);
+        const remStr = formatMoney(ledger.remainingBalance, c.currency);
+        msg = state.language === 'en'
+          ? `Assalam-o-Alaikum ${m.name},\nYour committee "${c.name}" draw has already completed, and per the ${ledger.totalMonths}-month committee schedule your installment for ${c.cycle} (${amtStr}) is due.\n• Total Paid So Far: ${paidStr} / ${fullStr} (${ledger.monthsPaidCount}/${ledger.totalMonths} months)\n• Remaining Balance: ${remStr}\nPlease submit this month's installment on time. Thank you!`
+          : `السلام علیکم ${m.name}!\nآپ کی کمیٹی "${c.name}" نکل چکی ہے، تاہم ${ledger.totalMonths} ماہ کی کمیٹی کے مطابق اس ماہ (${c.cycle}) کی قسط ${amtStr} جمع کروانا ضروری ہے۔\n• اب تک کل جمع: ${paidStr} / ${fullStr} (${ledger.monthsPaidCount}/${ledger.totalMonths} ماہ)\n• کل باقی حساب: ${remStr}\nبراہِ کرم اس ماہ کی قسط بروقت جمع کروا دیں۔ شکریہ!`;
+      } else {
+        const amtStr = formatMoney(c.amount, c.currency);
+        msg = state.language === 'en'
+          ? `Assalam-o-Alaikum ${m.name},\nThis is a reminder for "${c.name}" (${c.cycle}) installment of ${amtStr}.\nPlease submit your payment on time. Thank you!`
+          : `السلام علیکم ${m.name}!\nکمیٹی "${c.name}" (${c.cycle}) کی قسط ${amtStr} جمع کروانے کی یاد دہانی۔\nبراہِ کرم اپنی قسط بروقت جمع کروا دیں۔ شکریہ!`;
+      }
 
       const textarea = document.getElementById('reminderText');
       textarea.value = msg;
@@ -2404,6 +3106,71 @@
       copyText(document.getElementById('reminderText').value, state.language === 'en' ? 'Reminder copied!' : 'یاد دہانی میسج کاپی ہو گیا!');
     }
 
+    let latestWinnerReceipt = null;
+
+    function buildPayoutReceiptFromDraw(d, comm) {
+      const c = comm || getActiveCommittee();
+      const rcpNo = effectiveDrawReceiptNumber(d);
+      const cycleText = d.cycle
+        ? `${d.cycle} (#${d.round})`
+        : `#${d.round}`;
+      return {
+        id: `payout_${d.id}`,
+        drawId: d.id,
+        committeeId: c.id,
+        isPayout: true,
+        receiptNumber: rcpNo,
+        memberName: d.memberName,
+        committeeName: c.name,
+        cycle: cycleText,
+        amount: Number(d.poolAmount || 0),
+        currency: d.currency || c.currency || tr('defaultCurrency'),
+        status: state.language === 'en' ? 'Committee Drawn' : 'کمیٹی نکل چکی',
+        createdAt: d.createdAt
+      };
+    }
+
+    function applyReceiptModalData(r) {
+      activeReceipt = r;
+      const isPayout = !!r.isPayout || String(r.receiptNumber || '').startsWith('WIN-');
+      const paper = document.getElementById('receiptPaper');
+      const subEl = document.getElementById('rcpOfficialSub');
+      const amtLabelEl = document.getElementById('rcpAmountLabel');
+      const amtValEl = document.getElementById('rcpAmount');
+      const minusRow = document.getElementById('rcpMinusRow');
+      const minusVal = document.getElementById('rcpMinusAmount');
+      const statusEl = document.getElementById('rcpStatus');
+      const stampEl = document.getElementById('rcpStampEl');
+
+      paper.classList.toggle('payout-mode', isPayout);
+      stampEl.classList.toggle('payout-stamp', isPayout);
+
+      document.getElementById('rcpCommittee').textContent = r.committeeName;
+      document.getElementById('rcpNumber').textContent = r.receiptNumber;
+      document.getElementById('rcpDate').textContent = formatDate(r.createdAt);
+      document.getElementById('rcpMember').textContent = r.memberName;
+      document.getElementById('rcpCycle').textContent = r.cycle || '-';
+      document.getElementById('rcpAmount').textContent = formatMoney(r.amount, r.currency);
+      statusEl.textContent = r.status;
+
+      if (isPayout) {
+        subEl.textContent = tr('officialPayoutReceiptSub');
+        amtLabelEl.textContent = tr('receiptWonAmountLabel');
+        amtValEl.style.color = '#B45309';
+        minusRow.style.display = 'flex';
+        minusVal.textContent = formatSignedMoney(-Math.abs(Number(r.amount || 0)), r.currency);
+        statusEl.style.color = '#B45309';
+        stampEl.textContent = tr('payoutReceiptStampText');
+      } else {
+        subEl.textContent = tr('officialReceiptSub');
+        amtLabelEl.textContent = tr('rcpAmountLabel');
+        amtValEl.style.color = '#047857';
+        minusRow.style.display = 'none';
+        statusEl.style.color = '#047857';
+        stampEl.textContent = tr('rcpStamp');
+      }
+    }
+
     function openReceiptModal(receiptId, committeeId) {
       let r = null;
       if (committeeId) {
@@ -2416,26 +3183,88 @@
         }
       }
       if (!r) return;
-      activeReceipt = r;
-      document.getElementById('rcpCommittee').textContent = r.committeeName;
-      document.getElementById('rcpNumber').textContent = r.receiptNumber;
-      document.getElementById('rcpDate').textContent = formatDate(r.createdAt);
-      document.getElementById('rcpMember').textContent = r.memberName;
-      document.getElementById('rcpCycle').textContent = r.cycle || '-';
-      document.getElementById('rcpAmount').textContent = formatMoney(r.amount, r.currency);
-      document.getElementById('rcpStatus').textContent = r.status;
+      applyReceiptModalData(r);
       document.getElementById('receiptModal').classList.add('open');
     }
 
+    function openDailyReceiptModal(paymentId, committeeId) {
+      const comm = state.committees.find(c => c.id === committeeId) || getActiveCommittee();
+      const p = (comm?.dailyPayments || []).find(x => x.id === paymentId);
+      if (!p) return;
+      const r = {
+        id: p.id,
+        receiptNumber: p.receiptNumber,
+        memberName: p.memberName,
+        committeeName: p.committeeName,
+        cycle: `${p.cycle || ''} (${p.dateKey})`,
+        amount: p.amount,
+        currency: p.currency,
+        status: state.language === 'en' ? 'Daily Paid' : 'ڈیلی جمع ہو گئی',
+        createdAt: p.createdAt
+      };
+      applyReceiptModalData(r);
+      document.getElementById('receiptModal').classList.add('open');
+    }
+
+    function openPayoutReceiptModal(drawId, committeeId) {
+      let comm = committeeId ? state.committees.find(c => c.id === committeeId) : null;
+      let d = comm ? (comm.drawHistory || []).find(x => String(x.id) === String(drawId)) : null;
+      if (!d) {
+        for (const item of state.committees) {
+          const found = (item.drawHistory || []).find(x => String(x.id) === String(drawId));
+          if (found) {
+            comm = item;
+            d = found;
+            break;
+          }
+        }
+      }
+      if (!d || !comm) return;
+      const r = buildPayoutReceiptFromDraw(d, comm);
+      applyReceiptModalData(r);
+      document.getElementById('receiptModal').classList.add('open');
+    }
+
+    function openWinnerReceiptModal() {
+      if (!latestWinnerReceipt) return;
+      applyReceiptModalData(latestWinnerReceipt);
+      document.getElementById('receiptModal').classList.add('open');
+    }
+
+    function printWinnerReceipt() {
+      if (!latestWinnerReceipt) return;
+      applyReceiptModalData(latestWinnerReceipt);
+      document.getElementById('receiptModal').classList.add('open');
+      setTimeout(() => window.print(), 120);
+    }
+
+    function copyWinnerReceiptText() {
+      if (!latestWinnerReceipt) return;
+      copyText(buildReceiptText(latestWinnerReceipt), state.language === 'en' ? 'Payout receipt copied!' : 'وڈرا رسید کاپی ہو گئی!');
+    }
+
+    function shareWinnerReceiptWhatsApp() {
+      if (!latestWinnerReceipt) return;
+      const text = buildReceiptText(latestWinnerReceipt);
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
     function buildReceiptText(r) {
-      return `🧾 ${tr('receiptModalTitle')}\n` +
+      const isPayout = !!r.isPayout || String(r.receiptNumber || '').startsWith('WIN-');
+      const headerTitle = isPayout ? tr('officialPayoutReceiptSub') : tr('receiptModalTitle');
+      const amountLabel = isPayout ? tr('receiptWonAmountLabel') : tr('rcpAmountLabel');
+      let text = `🧾 ${headerTitle}\n` +
         `${tr('committeeNameLabel')}: ${r.committeeName}\n` +
         `${tr('rcpNoLabel')} ${r.receiptNumber}\n` +
         `${tr('rcpDateLabel')} ${formatDate(r.createdAt)}\n` +
         `${tr('rcpMemberLabel')} ${r.memberName}\n` +
         `${tr('rcpCycleLabel')} ${r.cycle || '-'}\n` +
-        `${tr('rcpAmountLabel')} ${formatMoney(r.amount, r.currency)}\n` +
-        `${tr('rcpStatusLabel')} ✅ ${r.status}`;
+        `${amountLabel} ${formatMoney(r.amount, r.currency)}\n`;
+      if (isPayout) {
+        text += `${tr('totalDisbursedMinusLabel')}: ${formatSignedMoney(-Math.abs(Number(r.amount || 0)), r.currency)}\n`;
+      }
+      text += `${tr('rcpStatusLabel')} ${isPayout ? '🏆' : '✅'} ${r.status}`;
+      return text;
     }
 
     function copyReceiptText() {
@@ -2588,12 +3417,42 @@
       requestAnimationFrame(animate);
     }
 
+    function renderWinnerBannerReceipt(entry, comm) {
+      const r = buildPayoutReceiptFromDraw(entry, comm);
+      latestWinnerReceipt = r;
+      const box = document.getElementById('winnerEmbeddedReceipt');
+      const actions = document.getElementById('winnerReceiptActions');
+      document.getElementById('winnerTotalWonText').textContent =
+        `🏆 ${tr('totalWonPrefix')} ${formatMoney(r.amount, r.currency)}`;
+      box.innerHTML = `
+        <div class="receipt-header">
+          <h3>${escapeHtml(r.committeeName)}</h3>
+          <small style="color: #92400E; font-weight: 700;">${escapeHtml(tr('officialPayoutReceiptSub'))}</small>
+        </div>
+        <div class="receipt-row"><span>${escapeHtml(tr('rcpNoLabel'))}</span><strong dir="ltr">${escapeHtml(r.receiptNumber)}</strong></div>
+        <div class="receipt-row"><span>${escapeHtml(tr('rcpDateLabel'))}</span><strong>${escapeHtml(formatDate(r.createdAt))}</strong></div>
+        <div class="receipt-row"><span>${escapeHtml(tr('rcpMemberLabel'))}</span><strong>${escapeHtml(r.memberName)}</strong></div>
+        <div class="receipt-row"><span>${escapeHtml(tr('rcpCycleLabel'))}</span><strong>${escapeHtml(r.cycle)}</strong></div>
+        <div class="receipt-row"><span>${escapeHtml(tr('receiptWonAmountLabel'))}</span><strong style="color: #B45309; font-size: 1.06rem;">${escapeHtml(formatMoney(r.amount, r.currency))}</strong></div>
+        <div class="receipt-row"><span>${escapeHtml(tr('totalDisbursedMinusLabel'))}</span><strong dir="ltr" style="color: #B91C1C;">${escapeHtml(formatSignedMoney(-r.amount, r.currency))}</strong></div>
+        <div style="text-align: center;">
+          <span class="receipt-stamp payout-stamp">${escapeHtml(tr('payoutReceiptStampText'))}</span>
+        </div>
+      `;
+      box.style.display = 'block';
+      actions.style.display = 'flex';
+    }
+
     function onWheelStopped(winner) {
       const c = getActiveCommittee();
-      const member = c.members.find(m => m.id === winner.id);
+      const member = c.members.find(m => String(m.id) === String(winner.id));
       if (member) member.won = true;
 
       const totalPool = c.members.length * c.amount;
+      const seqNum = state.receiptSeq || 1;
+      const payoutReceiptNo = 'WIN-' + String(seqNum).padStart(4, '0');
+      state.receiptSeq = seqNum + 1;
+
       const entry = {
         id: uid(),
         round: c.drawHistory.length + 1,
@@ -2602,30 +3461,36 @@
         cycle: c.cycle,
         poolAmount: totalPool,
         currency: c.currency,
+        receiptNumber: payoutReceiptNo,
         createdAt: Date.now()
       };
       c.drawHistory.unshift(entry);
       saveState();
-      logActivity('WHEEL_DRAW', `Wheel winner: "${winner.name}" (#${entry.round})`, `${c.name} • ${totalPool} ${entry.currency}`);
+      logActivity('WHEEL_DRAW', `Wheel winner: "${winner.name}" (#${entry.round}) • ${payoutReceiptNo}`, `${c.name} • -${totalPool} ${entry.currency}`);
 
       document.getElementById('winnerNameText').textContent = winner.name;
       document.getElementById('winnerMetaText').textContent =
-        `#${entry.round} • ${formatDate(entry.createdAt)} • ${formatMoney(totalPool, entry.currency)}`;
+        `#${entry.round} • ${payoutReceiptNo} • ${formatDate(entry.createdAt)}`;
+      renderWinnerBannerReceipt(entry, c);
       document.getElementById('winnerBanner').classList.add('show');
       renderAll();
     }
 
     function undoDrawHistory(drawId) {
       const c = getActiveCommittee();
-      const item = c.drawHistory.find(d => d.id === drawId);
+      const item = c.drawHistory.find(d => String(d.id) === String(drawId));
       if (!item) return;
       const msg = state.language === 'en'
         ? `Undo draw for "${item.memberName}"?`
         : `کیا آپ "${item.memberName}" کا ڈرا واپس لینا چاہتے ہیں؟`;
       if (!confirm(msg)) return;
-      const m = c.members.find(x => x.id === item.memberId);
+      const m = c.members.find(x => String(x.id) === String(item.memberId));
       if (m) m.won = false;
-      c.drawHistory = c.drawHistory.filter(d => d.id !== drawId);
+      c.drawHistory = c.drawHistory.filter(d => String(d.id) !== String(drawId));
+      latestWinnerReceipt = null;
+      document.getElementById('winnerBanner').classList.remove('show');
+      document.getElementById('winnerEmbeddedReceipt').style.display = 'none';
+      document.getElementById('winnerReceiptActions').style.display = 'none';
       saveState();
       logActivity('DRAW_UNDONE', `Undid draw for "${item.memberName}"`, c.name);
       renderAll();
@@ -2635,11 +3500,18 @@
       const c = getActiveCommittee();
       const eligible = c.members.filter(m => !m.won);
       const paidCount = c.members.filter(m => m.paid).length;
-      const activeCollected = paidCount * c.amount;
-      const totalAllMoney = state.committees.reduce(
-        (sum, comm) => sum + (comm.receipts || []).reduce((s, r) => s + Number(r.amount || 0), 0),
-        0
-      );
+      const activeCollected = c.members.reduce((sum, m) => {
+        const dailyPaid = Number(m.dailyPaidTotal) || 0;
+        return sum + (m.paid ? Math.max(c.amount, dailyPaid) : dailyPaid);
+      }, 0);
+      const activeMonthlyPot = c.members.length * (Number(c.amount) || 0);
+      const activeAllTimeCollected = calcCommitteeCollected(c);
+      const activeTotalDisbursed = calcCommitteeDisbursed(c);
+      const activeNetBalance = activeAllTimeCollected - activeTotalDisbursed;
+
+      const grossCollectedAll = state.committees.reduce((sum, comm) => sum + calcCommitteeCollected(comm), 0);
+      const totalDisbursedAll = state.committees.reduce((sum, comm) => sum + calcCommitteeDisbursed(comm), 0);
+      const netBalanceAll = grossCollectedAll - totalDisbursedAll;
 
       const u = getActiveUser();
       const isAdmin = isCurrentAdmin();
@@ -2658,13 +3530,38 @@
 
       document.getElementById('headerCommitteeName').textContent = c.name;
       document.getElementById('headerSubInfo').textContent =
-        `${c.cycle || ''} • ${tr('installmentWord')}: ${formatMoney(c.amount, c.currency)}`;
+        `${c.cycle || ''} • ${tr('installmentWord')}: ${formatMoney(c.amount, c.currency)} • ${c.totalMonths || 12} ${tr('monthsSuffix')}`;
 
       document.getElementById('statTotalCommittees').textContent = state.committees.length;
-      document.getElementById('statTotalMoneyAll').textContent = formatMoney(totalAllMoney, c.currency);
+      document.getElementById('statTotalMoneyAll').textContent =
+        netBalanceAll < 0 ? formatSignedMoney(netBalanceAll, c.currency) : formatMoney(netBalanceAll, c.currency);
+      const totalSubEl = document.getElementById('statTotalMoneySub');
+      if (totalDisbursedAll > 0) {
+        totalSubEl.textContent = `${tr('grossCollectedLabel')}: ${formatMoney(grossCollectedAll, c.currency)} • ${formatSignedMoney(-totalDisbursedAll, c.currency)}`;
+        totalSubEl.style.display = 'block';
+      } else {
+        totalSubEl.style.display = 'none';
+      }
+
       document.getElementById('statCollected').textContent = `${formatMoney(activeCollected, c.currency)} (${paidCount}/${c.members.length})`;
+      const colSubEl = document.getElementById('statCollectedSub');
+      if (activeTotalDisbursed > 0) {
+        colSubEl.textContent = `${tr('totalDisbursedMinusLabel')}: ${formatSignedMoney(-activeTotalDisbursed, c.currency)}`;
+        colSubEl.style.display = 'block';
+      } else {
+        colSubEl.style.display = 'none';
+      }
+
       document.getElementById('statRemainingWheel').textContent = `${eligible.length}/${c.members.length}`;
       document.getElementById('wheelPoolBadge').textContent = `${eligible.length} ${tr('remainingSuffix')}`;
+
+      document.getElementById('wheelPotVal').textContent = formatMoney(activeMonthlyPot, c.currency);
+      document.getElementById('wheelDisbursedVal').textContent = activeTotalDisbursed > 0
+        ? formatSignedMoney(-activeTotalDisbursed, c.currency)
+        : formatMoney(0, c.currency);
+      document.getElementById('wheelNetBalanceVal').textContent = activeNetBalance < 0
+        ? formatSignedMoney(activeNetBalance, c.currency)
+        : formatMoney(activeNetBalance, c.currency);
 
       const bar = document.getElementById('committeeBar');
       bar.innerHTML = state.committees.map(comm => {
@@ -2684,7 +3581,7 @@
               <strong>${escapeHtml(comm.name)}</strong>
               ${isActive ? `<span class="badge badge-paid" style="margin-inline-start: 6px;">${escapeHtml(tr('activeBadge'))}</span>` : ''}
               <div style="font-size: 0.82rem; color: var(--muted);">
-                ${escapeHtml(formatMoney(comm.amount, comm.currency))} • ${escapeHtml(comm.cycle)} • ${comm.members.length} ${escapeHtml(tr('tabMembers'))}
+                ${escapeHtml(formatMoney(comm.amount, comm.currency))} • ${comm.totalMonths || 12} ${escapeHtml(tr('monthsSuffix'))} • ${escapeHtml(comm.cycle)} • ${comm.members.length} ${escapeHtml(tr('tabMembers'))}
               </div>
             </div>
             ${state.committees.length > 1
@@ -2704,17 +3601,72 @@
         el.innerHTML = `<div class="empty-state">${escapeHtml(tr('winnersEmpty'))}</div>`;
         return;
       }
-      el.innerHTML = `<div class="winners-pills">` +
-        winners.map((w, idx) => `<span class="winner-pill">${idx + 1}. 🏆 ${escapeHtml(w.name)}</span>`).join('') +
-        `</div>`;
+      el.innerHTML = winners.map((w, idx) => {
+        const ledger = getMemberTermLedger(c, w);
+        const wonAmount = ledger.totalWonAmount > 0 ? ledger.totalWonAmount : (c.members.length * c.amount);
+        return `
+          <div class="member-item" style="margin-bottom: 8px; border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.08);">
+            <div class="member-top" style="margin-bottom: 4px;">
+              <strong>${idx + 1}. 🏆 ${escapeHtml(w.name)}</strong>
+              <span class="badge ${w.paid ? 'badge-paid' : 'badge-unpaid'}">${escapeHtml(w.paid ? tr('thisMonthPaidShort') : tr('thisMonthDueShort'))}</span>
+            </div>
+            <div style="font-size: 0.82rem; color: #FCD34D; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span>🏆 ${escapeHtml(tr('totalWonPrefix'))} ${escapeHtml(formatMoney(wonAmount, c.currency))}${ledger.wonDraw ? ` • ${escapeHtml(effectiveDrawReceiptNumber(ledger.wonDraw))}` : ''}</span>
+              ${ledger.wonDraw ? `<button type="button" class="btn btn-sm btn-warning" onclick="openPayoutReceiptModal('${ledger.wonDraw.id}', '${c.id}')">${escapeHtml(tr('payoutReceiptBtn'))}</button>` : ''}
+            </div>
+            <div style="font-size: 0.8rem; color: var(--text-soft);">
+              ${escapeHtml(tr('fullTermPaidLabel'))} ${escapeHtml(formatMoney(ledger.totalPaidAllTime, c.currency))} / ${escapeHtml(formatMoney(ledger.fullTermTarget, c.currency))} (${ledger.monthsPaidCount}/${ledger.totalMonths} ${escapeHtml(tr('monthsSuffix'))}) • ${escapeHtml(tr('fullTermRemainingLabel'))} ${escapeHtml(formatMoney(ledger.remainingBalance, c.currency))}
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderMembers() {
       const c = getActiveCommittee();
+      const winners = c.members.filter(m => m.won);
+      const summaryBox = document.getElementById('postWinSummaryBox');
+      if (winners.length > 0) {
+        const dueCount = winners.filter(w => !w.paid).length;
+        const paidCount = winners.length - dueCount;
+        const ledgers = winners.map(w => getMemberTermLedger(c, w));
+        const totalWinnersPaid = ledgers.reduce((s, l) => s + l.totalPaidAllTime, 0);
+        const totalWinnersRem = ledgers.reduce((s, l) => s + l.remainingBalance, 0);
+        summaryBox.style.display = 'block';
+        summaryBox.innerHTML = `
+          <div class="card" style="border-color: rgba(245, 158, 11, 0.55);">
+            <div class="card-title">
+              <span class="card-title-text">${escapeHtml(tr('postWinSectionTitle'))}</span>
+              <span class="badge ${dueCount > 0 ? 'badge-unpaid' : 'badge-paid'}">
+                ${dueCount > 0 ? `${escapeHtml(tr('postWinSummaryDue'))} ${dueCount}` : `${escapeHtml(tr('postWinSummaryPaid'))} ${paidCount}/${winners.length}`}
+              </span>
+            </div>
+            <div style="font-size: 0.84rem; color: var(--text-soft); margin-bottom: 10px;">${escapeHtml(tr('postWinRuleNote'))}</div>
+            <div class="daily-stats-row" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 10px;">
+              <div class="daily-mini-stat">
+                <div class="stat-label">${escapeHtml(tr('fullTermPaidLabel'))}</div>
+                <div class="stat-value emerald">${escapeHtml(formatMoney(totalWinnersPaid, c.currency))}</div>
+              </div>
+              <div class="daily-mini-stat">
+                <div class="stat-label">${escapeHtml(tr('fullTermRemainingLabel'))}</div>
+                <div class="stat-value gold">${escapeHtml(formatMoney(totalWinnersRem, c.currency))}</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-gold" style="width: 100%;" onclick="setMemberFilter('winners')">
+              ${escapeHtml(tr('filterWinnersLedger'))} (${winners.length}) ${dueCount > 0 ? `• ${dueCount} ${escapeHtml(tr('unpaidBadge'))}` : `— ${escapeHtml(tr('postWinAllClear'))}`}
+            </button>
+          </div>
+        `;
+      } else {
+        summaryBox.style.display = 'none';
+        summaryBox.innerHTML = '';
+      }
+
       const list = c.members.filter(m => {
         if (memberFilter === 'unpaid') return !m.paid;
         if (memberFilter === 'paid') return m.paid;
         if (memberFilter === 'not_won') return !m.won;
+        if (memberFilter === 'winners') return m.won;
         return true;
       });
       const container = document.getElementById('membersContainer');
@@ -2723,8 +3675,16 @@
         return;
       }
 
-      container.innerHTML = list.map(m => `
-        <div class="member-item">
+      container.innerHTML = list.map(m => {
+        const dailyPaid = Number(m.dailyPaidTotal) || 0;
+        const showDailyProgress = m.dailyPlan || dailyPaid > 0;
+        const remaining = Math.max(0, c.amount - dailyPaid);
+        const pct = Math.min(100, Math.round((dailyPaid / Math.max(1, c.amount)) * 100));
+        const ledger = getMemberTermLedger(c, m);
+        const termPct = Math.min(100, Math.round((ledger.totalPaidAllTime / Math.max(1, ledger.fullTermTarget)) * 100));
+        const drawLabel = ledger.wonDraw ? `${tr('wonDrawBadgePrefix')} #${ledger.wonDraw.round} (${ledger.wonDraw.cycle || ''})` : tr('wonBadge');
+        return `
+        <div class="member-item" ${m.won ? 'style="border-color: rgba(245, 158, 11, 0.45);"' : ''}>
           <div class="member-top">
             <div>
               <div class="member-name">${escapeHtml(m.name)}</div>
@@ -2735,17 +3695,146 @@
               <span class="badge ${m.won ? 'badge-won' : 'badge-waiting'}">${m.won ? tr('wonBadge') : tr('waitingBadge')}</span>
             </div>
           </div>
+          ${showDailyProgress ? `
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span>📅 ${escapeHtml(tr('dailyProgressLabel'))} ${escapeHtml(formatMoney(dailyPaid, c.currency))} / ${escapeHtml(formatMoney(c.amount, c.currency))}</span>
+              <span style="color: ${m.paid ? '#34D399' : '#93C5FD'};">${m.paid ? escapeHtml(tr('dailySyncedBadge')) : `${escapeHtml(tr('dailyRemainingLabel'))} ${escapeHtml(formatMoney(remaining, c.currency))}`}</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width: ${pct}%;"></div></div>
+          </div>` : ''}
+          <div class="progress-wrap" style="background: ${m.won ? 'rgba(245, 158, 11, 0.08)' : 'rgba(15, 23, 42, 0.45)'}; border-color: ${m.won ? 'rgba(245, 158, 11, 0.35)' : 'var(--border)'};">
+            ${m.won ? `
+              <div class="progress-meta" style="margin-bottom: 4px;">
+                <span style="color: #FCD34D;">🏆 ${escapeHtml(drawLabel)}</span>
+                <span style="color: ${m.paid ? '#34D399' : '#FCD34D'};">${escapeHtml(m.paid ? tr('thisMonthPaidShort') : tr('thisMonthDueShort'))}</span>
+              </div>
+            ` : ''}
+            <div class="progress-meta">
+              <span>${escapeHtml(tr('fullTermPaidLabel'))} ${escapeHtml(formatMoney(ledger.totalPaidAllTime, c.currency))} / ${escapeHtml(formatMoney(ledger.fullTermTarget, c.currency))}</span>
+              <span style="color: #34D399;">${ledger.monthsPaidCount}/${ledger.totalMonths} ${escapeHtml(tr('monthsSuffix'))}</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width: ${termPct}%; ${m.won && ledger.remainingBalance > 0 ? 'background: linear-gradient(90deg, #F59E0B, #10B981);' : ''}"></div></div>
+            <div style="font-size: 0.78rem; color: ${ledger.remainingBalance === 0 ? '#34D399' : 'var(--text-soft)'}; margin-top: 4px;">
+              ${escapeHtml(tr('fullTermRemainingLabel'))} ${escapeHtml(formatMoney(ledger.remainingBalance, c.currency))}
+            </div>
+            ${m.won ? `
+              <div style="margin-top: 6px; font-size: 0.82rem; color: #FCD34D; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span>🏆 ${escapeHtml(tr('totalWonPrefix'))} ${escapeHtml(formatMoney(ledger.totalWonAmount > 0 ? ledger.totalWonAmount : (c.members.length * c.amount), c.currency))}</span>
+                ${ledger.wonDraw ? `<button type="button" class="btn btn-sm btn-warning" onclick="openPayoutReceiptModal('${ledger.wonDraw.id}', '${c.id}')">${escapeHtml(tr('payoutReceiptBtn'))}</button>` : ''}
+              </div>
+            ` : ''}
+          </div>
           <div class="member-actions">
             <button class="btn btn-sm ${m.paid ? 'btn-warning' : 'btn-primary'}" onclick="togglePaid('${m.id}')">
               ${m.paid ? tr('markUnpaidBtn') : tr('markPaidBtn')}
             </button>
             ${m.paid && m.lastReceiptId ? `<button class="btn btn-sm btn-outline" onclick="openReceiptModal('${m.lastReceiptId}', '${c.id}')">${tr('viewReceiptBtn')}</button>` : ''}
+            ${m.won && ledger.wonDraw ? `<button class="btn btn-sm btn-warning" onclick="openPayoutReceiptModal('${ledger.wonDraw.id}', '${c.id}')">${tr('payoutReceiptBtn')}</button>` : ''}
             <button class="btn btn-sm btn-whatsapp" onclick="openReminderModal('${m.id}')">${tr('reminderBtn')}</button>
             <button class="btn btn-sm btn-info" onclick="openEditMemberModal('${m.id}')">${tr('editBtn')}</button>
             <button class="btn btn-sm btn-danger" onclick="deleteMember('${m.id}')">${tr('deleteBtn')}</button>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
+    }
+
+    function renderDailyCommittee() {
+      const c = getActiveCommittee();
+      const today = todayDateKey();
+      const dailyMembers = c.members.filter(m => m.dailyPlan || (Number(m.dailyPaidTotal) || 0) > 0);
+      const nonDailyMembers = c.members.filter(m => !m.dailyPlan && (Number(m.dailyPaidTotal) || 0) === 0);
+      const dailyPayments = c.dailyPayments || [];
+
+      const todayTotal = dailyPayments.filter(p => p.dateKey === today).reduce((s, p) => s + Number(p.amount || 0), 0);
+      const cycleDailyTotal = dailyMembers.reduce((s, m) => s + Number(m.dailyPaidTotal || 0), 0);
+
+      document.getElementById('dailyTargetBadge').textContent = `${c.name} • ${formatMoney(c.amount, c.currency)}`;
+      document.getElementById('dailyStatToday').textContent = formatMoney(todayTotal, c.currency);
+      document.getElementById('dailyStatCycle').textContent = formatMoney(cycleDailyTotal, c.currency);
+      document.getElementById('dailyStatMembers').textContent = String(dailyMembers.length);
+      document.getElementById('dailyMembersBadge').textContent = String(dailyMembers.length);
+      document.getElementById('dailyHistoryCountBadge').textContent = String(dailyPayments.length);
+
+      const quickBox = document.getElementById('dailyQuickEnrollBox');
+      const quickRow = document.getElementById('dailyQuickEnrollRow');
+      if (nonDailyMembers.length > 0) {
+        quickBox.style.display = 'block';
+        quickRow.innerHTML = nonDailyMembers.map(m =>
+          `<button type="button" class="btn btn-sm btn-outline" onclick="enrollMemberInDaily('${m.id}')">+ ${escapeHtml(m.name)}</button>`
+        ).join('');
+      } else {
+        quickBox.style.display = 'none';
+      }
+
+      const membersEl = document.getElementById('dailyMembersContainer');
+      if (dailyMembers.length === 0) {
+        membersEl.innerHTML = `<div class="empty-state">${escapeHtml(tr('dailyEmptyMembers'))}</div>`;
+      } else {
+        membersEl.innerHTML = dailyMembers.map(m => {
+          const rate = Number(m.dailyAmount) > 0 ? Number(m.dailyAmount) : 200;
+          const paidToday = dailyPayments.some(p => p.memberId === m.id && p.dateKey === today);
+          const dailyPaid = Number(m.dailyPaidTotal) || 0;
+          const remaining = Math.max(0, c.amount - dailyPaid);
+          const pct = Math.min(100, Math.round((dailyPaid / Math.max(1, c.amount)) * 100));
+          const ledger = getMemberTermLedger(c, m);
+          return `
+            <div class="member-item">
+              <div class="member-top">
+                <div>
+                  <div class="member-name">${escapeHtml(m.name)}</div>
+                  ${m.phone ? `<div class="member-phone">${escapeHtml(m.phone)}</div>` : ''}
+                </div>
+                <div class="badges">
+                  ${m.won ? `<span class="badge badge-won">${escapeHtml(tr('wonBadge'))}</span>` : ''}
+                  <span class="badge ${paidToday ? 'badge-paid' : 'badge-unpaid'}">${escapeHtml(paidToday ? tr('dailyPaidTodayBadge') : tr('dailyPendingTodayBadge'))}</span>
+                  <button type="button" class="badge badge-waiting" style="cursor: pointer;" onclick="openDailyRateModal('${m.id}')">✏️ ${escapeHtml(formatMoney(rate, c.currency))} / ${escapeHtml(tr('tabDaily'))}</button>
+                </div>
+              </div>
+              <div class="progress-wrap">
+                <div class="progress-meta">
+                  <span>${escapeHtml(tr('dailyProgressLabel'))} ${escapeHtml(formatMoney(dailyPaid, c.currency))} / ${escapeHtml(formatMoney(c.amount, c.currency))}</span>
+                  <span style="color: ${m.paid ? '#34D399' : '#FCD34D'};">${m.paid ? escapeHtml(tr('paidBadge')) : `${escapeHtml(tr('dailyRemainingLabel'))} ${escapeHtml(formatMoney(remaining, c.currency))}`}</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width: ${pct}%;"></div></div>
+              </div>
+              <div style="font-size: 0.78rem; color: var(--text-soft); margin-top: 6px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                <span>${escapeHtml(tr('monthsCompletedLabel'))}: ${ledger.monthsPaidCount}/${ledger.totalMonths} ${escapeHtml(tr('monthsSuffix'))}</span>
+                <span>${escapeHtml(tr('fullTermPaidLabel'))} ${escapeHtml(formatMoney(ledger.totalPaidAllTime, c.currency))} / ${escapeHtml(formatMoney(ledger.fullTermTarget, c.currency))}</span>
+              </div>
+              <div class="member-actions">
+                <button type="button" class="btn btn-sm btn-primary" onclick="recordDailyPayment('${m.id}', ${rate}, '')">${escapeHtml(tr('dailyCollectBtnPrefix'))} ${escapeHtml(formatMoney(rate, c.currency))}</button>
+                <button type="button" class="btn btn-sm btn-outline" onclick="openDailyPayModal('${m.id}')">+ ${escapeHtml(tr('dailyCustomCollectBtn'))}</button>
+                <button type="button" class="btn btn-sm btn-whatsapp" onclick="openReminderModal('${m.id}')">${escapeHtml(tr('reminderBtn'))}</button>
+                ${m.dailyPlan ? `<button type="button" class="btn btn-sm btn-danger" onclick="removeMemberFromDaily('${m.id}')">${escapeHtml(tr('dailyRemovePlanBtn'))}</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const histEl = document.getElementById('dailyHistoryList');
+      if (dailyPayments.length === 0) {
+        histEl.innerHTML = `<div class="empty-state">${escapeHtml(tr('dailyEmptyHistory'))}</div>`;
+      } else {
+        histEl.innerHTML = dailyPayments.map(p => `
+          <div class="history-item">
+            <div>
+              <strong class="history-winner-name">${escapeHtml(p.memberName)}</strong>
+              <span style="color: #34D399; font-weight: 700;"> • +${escapeHtml(formatMoney(p.amount, p.currency))}</span>
+              <div style="font-size: 0.82rem; color: var(--muted);">
+                ${escapeHtml(p.receiptNumber)} • ${escapeHtml(p.dateKey)} • ${formatDate(p.createdAt)}
+              </div>
+              ${p.note ? `<div style="font-size: 0.8rem; color: var(--text-soft);">${escapeHtml(p.note)}</div>` : ''}
+            </div>
+            <div style="display: flex; gap: 6px;">
+              <button type="button" class="btn btn-sm btn-primary" onclick="openDailyReceiptModal('${p.id}', '${c.id}')">${tr('viewReceiptBtn')}</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="deleteDailyPayment('${p.id}')">${tr('deleteBtn')}</button>
+            </div>
+          </div>
+        `).join('');
+      }
     }
 
     function renderDrawHistory() {
@@ -2756,31 +3845,117 @@
         el.innerHTML = `<div class="empty-state">${escapeHtml(tr('drawsEmpty'))}</div>`;
         return;
       }
-      el.innerHTML = c.drawHistory.map(d => `
+      el.innerHTML = c.drawHistory.map(d => {
+        const rcpNo = effectiveDrawReceiptNumber(d);
+        return `
         <div class="history-item">
-          <div>
+          <div style="flex: 1;">
             <strong class="history-winner-name">🏆 ${escapeHtml(d.memberName)}</strong>
+            <span style="color: #FBBF24; font-weight: 700;"> • ${escapeHtml(formatMoney(d.poolAmount, d.currency))}</span>
             <div style="font-size: 0.82rem; color: var(--muted);">
-              #${d.round} • ${escapeHtml(d.cycle || '')} • ${formatDate(d.createdAt)}
+              #${d.round} • ${escapeHtml(rcpNo)} • ${escapeHtml(d.cycle || '')} • ${formatDate(d.createdAt)}
+            </div>
+            <div style="font-size: 0.78rem; color: #FCA5A5;" dir="ltr">
+              ${escapeHtml(tr('payoutMinusNotePrefix'))} ${escapeHtml(formatSignedMoney(-d.poolAmount, d.currency))}
             </div>
           </div>
-          <button class="btn btn-sm btn-outline" onclick="undoDrawHistory('${d.id}')">${tr('undoBtn')}</button>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button class="btn btn-sm btn-warning" onclick="openPayoutReceiptModal('${d.id}', '${c.id}')">${escapeHtml(tr('payoutReceiptBtn'))}</button>
+            <button class="btn btn-sm btn-outline" onclick="undoDrawHistory('${d.id}')">${tr('undoBtn')}</button>
+          </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function renderReceipts() {
       const c = getActiveCommittee();
-      const scopeRow = document.getElementById('receiptScopeRow');
-      scopeRow.style.display = state.committees.length > 1 ? 'flex' : 'none';
-      document.getElementById('rcpScopeActive').textContent = c.name;
+      const allPayoutDraws = state.committees.flatMap(comm =>
+        (comm.drawHistory || []).map(d => ({ ...d, _comm: comm }))
+      ).sort((a, b) => b.createdAt - a.createdAt);
 
-      const list = showAllReceipts
-        ? state.committees.flatMap(comm => comm.receipts.map(r => ({ ...r, _commId: comm.id }))).sort((a, b) => b.createdAt - a.createdAt)
-        : c.receipts.map(r => ({ ...r, _commId: c.id }));
+      const grossAll = state.committees.reduce((sum, comm) => sum + calcCommitteeCollected(comm), 0);
+      const disbursedAll = state.committees.reduce((sum, comm) => sum + calcCommitteeDisbursed(comm), 0);
+      const netAll = grossAll - disbursedAll;
+
+      const heroEl = document.getElementById('receiptsLedgerHero');
+      heroEl.innerHTML = `
+        <div class="daily-stats-row" style="margin-top: 0;">
+          <div class="daily-mini-stat">
+            <div class="stat-label">${escapeHtml(tr('grossCollectedLabel'))}</div>
+            <div class="stat-value emerald">${escapeHtml(formatMoney(grossAll, c.currency))}</div>
+          </div>
+          <div class="daily-mini-stat" style="border-color: rgba(248, 113, 113, 0.4);">
+            <div class="stat-label">${escapeHtml(tr('totalDisbursedMinusLabel'))}</div>
+            <div class="stat-value" dir="ltr" style="color: #FCA5A5;">${escapeHtml(disbursedAll > 0 ? formatSignedMoney(-disbursedAll, c.currency) : formatMoney(0, c.currency))}</div>
+          </div>
+          <div class="daily-mini-stat" style="border-color: rgba(245, 158, 11, 0.45);">
+            <div class="stat-label">${escapeHtml(tr('netBalanceLabel'))}</div>
+            <div class="stat-value gold">${escapeHtml(netAll < 0 ? formatSignedMoney(netAll, c.currency) : formatMoney(netAll, c.currency))}</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('rcpScopeActive').textContent = c.name;
+      document.getElementById('rcpScopeAll').style.display = state.committees.length > 1 ? 'inline-block' : 'none';
+      document.getElementById('rcpScopePayouts').textContent = `${tr('payoutReceiptFilterLabel')} (${allPayoutDraws.length})`;
+      document.getElementById('rcpScopeDaily').textContent = `${tr('dailyPaymentsFilterLabel')} (${(c.dailyPayments || []).length})`;
+
+      const el = document.getElementById('receiptsList');
+      if (receiptScope === 'payouts') {
+        document.getElementById('receiptsCountBadge').textContent = allPayoutDraws.length;
+        if (allPayoutDraws.length === 0) {
+          el.innerHTML = `<div class="empty-state">${escapeHtml(tr('payoutReceiptsEmpty'))}</div>`;
+          return;
+        }
+        el.innerHTML = allPayoutDraws.map(d => {
+          const rcpNo = effectiveDrawReceiptNumber(d);
+          return `
+          <div class="history-item" style="border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.08);">
+            <div>
+              <strong class="history-winner-name">🏆 ${escapeHtml(d.memberName)}</strong>
+              <span style="color: #FBBF24; font-weight: 700;"> • ${escapeHtml(formatMoney(d.poolAmount, d.currency))}</span>
+              <div style="font-size: 0.82rem; color: var(--muted);">
+                ${escapeHtml(d._comm.name)} • ${escapeHtml(rcpNo)} • #${d.round} • ${formatDate(d.createdAt)}
+              </div>
+              <div style="font-size: 0.78rem; color: #FCA5A5;" dir="ltr">
+                ${escapeHtml(tr('totalDisbursedMinusLabel'))}: ${escapeHtml(formatSignedMoney(-d.poolAmount, d.currency))}
+              </div>
+            </div>
+            <button class="btn btn-sm btn-warning" onclick="openPayoutReceiptModal('${d.id}', '${d._comm.id}')">${escapeHtml(tr('payoutReceiptBtn'))}</button>
+          </div>
+        `;
+        }).join('');
+        return;
+      }
+
+      if (receiptScope === 'daily') {
+        const list = (c.dailyPayments || []).slice().sort((a, b) => b.createdAt - a.createdAt);
+        document.getElementById('receiptsCountBadge').textContent = list.length;
+        if (list.length === 0) {
+          el.innerHTML = `<div class="empty-state">${escapeHtml(tr('dailyEmptyHistory'))}</div>`;
+          return;
+        }
+        el.innerHTML = list.map(p => `
+          <div class="history-item">
+            <div>
+              <strong class="history-winner-name">${escapeHtml(p.memberName)}</strong>
+              <span style="color: #34D399; font-weight: 700;"> • ${escapeHtml(formatMoney(p.amount, p.currency))}</span>
+              <div style="font-size: 0.82rem; color: var(--muted);">
+                ${escapeHtml(p.committeeName)} • ${escapeHtml(p.receiptNumber)} • ${escapeHtml(p.dateKey)}
+              </div>
+            </div>
+            <button class="btn btn-sm btn-primary" onclick="openDailyReceiptModal('${p.id}', '${c.id}')">${tr('viewReceiptBtn')}</button>
+          </div>
+        `).join('');
+        return;
+      }
+
+      const list = receiptScope === 'all'
+        ? state.committees.flatMap(comm => (comm.receipts || []).map(r => ({ ...r, _commId: comm.id }))).sort((a, b) => b.createdAt - a.createdAt)
+        : (c.receipts || []).map(r => ({ ...r, _commId: c.id }));
 
       document.getElementById('receiptsCountBadge').textContent = list.length;
-      const el = document.getElementById('receiptsList');
       if (list.length === 0) {
         el.innerHTML = `<div class="empty-state">${escapeHtml(tr('receiptsEmpty'))}</div>`;
         return;
@@ -2821,6 +3996,9 @@
         case 'MEMBER_DELETED': return '❌';
         case 'PAYMENT_PAID': return '✅';
         case 'PAYMENT_UNPAID': return '⏳';
+        case 'DAILY_PAYMENT': return '📅';
+        case 'DAILY_ENROLLED': return '📆';
+        case 'DAILY_PAYMENT_DELETED': return '↩️';
         case 'WHEEL_DRAW': return '🎡';
         case 'DRAW_UNDONE': return '↩️';
         case 'NEW_CYCLE': return '🔄';
@@ -3008,7 +4186,9 @@
             </div>
           </div>
           ${comms.map(c => {
-            const totalCollected = (c.receipts || []).reduce((s, r) => s + Number(r.amount || 0), 0);
+            const totalCollected = calcCommitteeCollected(c);
+            const totalDisbursed = calcCommitteeDisbursed(c);
+            const netBalance = totalCollected - totalDisbursed;
             const winners = (c.members || []).filter(m => m.won);
             return `
               <div class="member-item" style="margin-bottom: 12px;">
@@ -3016,16 +4196,18 @@
                   <div>
                     <div class="member-name">${escapeHtml(c.name)}</div>
                     <div style="font-size: 0.82rem; color: var(--muted);">
-                      ${escapeHtml(formatMoney(c.amount, c.currency))} • ${escapeHtml(c.cycle)} • ${(c.members || []).length} ${escapeHtml(tr('tabMembers'))} • ${(c.receipts || []).length} ${escapeHtml(tr('tabReceipts'))}
+                      ${escapeHtml(formatMoney(c.amount, c.currency))} • ${escapeHtml(c.cycle)} • ${(c.members || []).length} ${escapeHtml(tr('tabMembers'))} • ${(c.receipts || []).length} ${escapeHtml(tr('tabReceipts'))} • ${(c.dailyPayments || []).length} ${escapeHtml(tr('tabDaily'))}
                     </div>
-                    <div style="font-size: 0.82rem; color: #34D399; font-weight: 700;">
-                      ${escapeHtml(formatMoney(totalCollected, c.currency))}
+                    <div style="font-size: 0.82rem; color: #34D399; font-weight: 700; display: flex; gap: 10px; flex-wrap: wrap;">
+                      <span>${escapeHtml(tr('grossCollectedLabel'))}: ${escapeHtml(formatMoney(totalCollected, c.currency))}</span>
+                      ${totalDisbursed > 0 ? `<span style="color: #FCA5A5;" dir="ltr">${escapeHtml(tr('totalDisbursedMinusLabel'))}: ${escapeHtml(formatSignedMoney(-totalDisbursed, c.currency))}</span>` : ''}
+                      <span style="color: #FBBF24;">${escapeHtml(tr('netBalanceLabel'))}: ${escapeHtml(netBalance < 0 ? formatSignedMoney(netBalance, c.currency) : formatMoney(netBalance, c.currency))}</span>
                     </div>
                   </div>
                 </div>
                 ${(c.members || []).length > 0 ? `
                   <div style="font-size: 0.82rem; color: var(--text-soft);">
-                    ${(c.members || []).map(m => `• ${escapeHtml(m.name)} (${m.paid ? '✅' : '⏳'}${m.won ? ' 🏆' : ''})`).join('<br/>')}
+                    ${(c.members || []).map(m => `• ${escapeHtml(m.name)} (${m.paid ? '✅' : '⏳'}${m.won ? ' 🏆' : ''}${m.dailyPlan || m.dailyPaidTotal ? ` • ${escapeHtml(tr('tabDaily'))}: ${escapeHtml(formatMoney(m.dailyPaidTotal || 0, c.currency))}` : ''})`).join('<br/>')}
                   </div>
                 ` : ''}
                 ${winners.length > 0 ? `
@@ -3104,8 +4286,14 @@
       renderCommitteesSettings();
       renderWinnersSummary();
       renderMembers();
+      renderDailyCommittee();
       renderDrawHistory();
       renderReceipts();
+      if (latestWinnerReceipt && document.getElementById('winnerBanner').classList.contains('show')) {
+        const activeComm = getActiveCommittee();
+        const latestDraw = (activeComm.drawHistory || []).find(d => String(d.id) === String(latestWinnerReceipt.drawId));
+        if (latestDraw) renderWinnerBannerReceipt(latestDraw, activeComm);
+      }
       if (isCurrentAdmin()) renderAdminPanel();
       drawWheel();
     }
@@ -3120,6 +4308,23 @@
       URL.revokeObjectURL(url);
     }
 
+    function exportFullWorkspaceBackup() {
+      saveState();
+      const payload = {
+        format: 'committee_full_store_v3',
+        exportedAt: Date.now(),
+        store
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `committee-full-sync-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(state.language === 'en' ? 'Full sync backup downloaded!' : 'مکمل سنک بیک اپ ڈاؤن لوڈ ہو گیا!');
+    }
+
     function importBackup(e) {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -3127,7 +4332,22 @@
       reader.onload = () => {
         try {
           const imported = JSON.parse(reader.result);
-          if (imported && Array.isArray(imported.committees)) {
+          if (imported && imported.format === 'committee_full_store_v3' && imported.store && imported.store.users) {
+            store = {
+              uiLanguage: imported.store.uiLanguage === 'en' ? 'en' : 'ur',
+              users: imported.store.users,
+              stores: Array.isArray(imported.store.stores) ? imported.store.stores : [],
+              activityLogs: Array.isArray(imported.store.activityLogs) ? imported.store.activityLogs : []
+            };
+            saveStore();
+            if (activeUserId && store.users[activeUserId]) {
+              state = store.users[activeUserId].data;
+            }
+            applyLanguageUI();
+            syncSettingsInputs();
+            renderAll();
+            showToast(state.language === 'en' ? 'Full workspace synced & restored!' : 'مکمل ڈیٹا اور اکاؤنٹس بحال ہو گئے!');
+          } else if (imported && Array.isArray(imported.committees)) {
             state = imported;
             saveState();
             logActivity('BACKUP_IMPORTED', 'Imported JSON backup', `${state.committees.length} committees`);
@@ -3145,7 +4365,8 @@
               amountCustomized: true,
               members: imported.members,
               drawHistory: imported.drawHistory || [],
-              receipts: imported.receipts || []
+              receipts: imported.receipts || [],
+              dailyPayments: imported.dailyPayments || []
             }];
             state.activeCommitteeId = cId;
             saveState();

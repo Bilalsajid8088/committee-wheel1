@@ -13,7 +13,8 @@ service cloud.firestore {
     function isAdmin() {
       return isSignedIn() &&
              request.auth.token.email_verified == true &&
-             request.auth.token.email == 'drbilalsajidbhutta@gmail.com';
+             request.auth.token.email is string &&
+             request.auth.token.email.lower() == 'drbilalsajidbhutta@gmail.com';
     }
 
     function isOwner(userId) {
@@ -75,6 +76,7 @@ service cloud.firestore {
       return data.userId is string && data.userId == userId &&
              data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
              data.monthlyAmount is int && data.monthlyAmount >= 1 &&
+             (!('totalMonths' in data) || (data.totalMonths is int && data.totalMonths >= 1 && data.totalMonths <= 120)) &&
              data.cycleLabel is string && data.cycleLabel.size() >= 1 && data.cycleLabel.size() <= 80 &&
              data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 20 &&
              data.createdAt is timestamp && data.createdAt <= request.time &&
@@ -89,6 +91,9 @@ service cloud.firestore {
              data.paid is bool &&
              data.won is bool &&
              (!('lastReceiptId' in data) || data.lastReceiptId == null || (data.lastReceiptId is string && data.lastReceiptId.size() <= 128)) &&
+             (!('dailyPlan' in data) || data.dailyPlan is bool) &&
+             (!('dailyAmount' in data) || (data.dailyAmount is int && data.dailyAmount >= 1 && data.dailyAmount <= 10000000)) &&
+             (!('dailyPaidTotal' in data) || (data.dailyPaidTotal is int && data.dailyPaidTotal >= 0 && data.dailyPaidTotal <= 100000000)) &&
              data.createdAt is timestamp && data.createdAt <= request.time &&
              data.updatedAt is timestamp && data.updatedAt <= request.time;
     }
@@ -103,6 +108,7 @@ service cloud.firestore {
              data.cycleLabel is string && data.cycleLabel.size() >= 1 && data.cycleLabel.size() <= 80 &&
              data.poolAmount is int && data.poolAmount >= 0 &&
              data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 20 &&
+             (!('receiptNumber' in data) || (data.receiptNumber is string && data.receiptNumber.size() >= 1 && data.receiptNumber.size() <= 40)) &&
              data.createdAt is timestamp && data.createdAt <= request.time;
     }
 
@@ -119,6 +125,21 @@ service cloud.firestore {
              data.statusText is string && data.statusText.size() >= 1 && data.statusText.size() <= 40 &&
              data.createdAt is timestamp && data.createdAt <= request.time &&
              data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDailyPayment(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.committeeId is string && data.committeeId.size() >= 1 && data.committeeId.size() <= 128 &&
+             data.memberId is string && data.memberId.size() >= 1 && data.memberId.size() <= 128 &&
+             data.memberName is string && data.memberName.size() >= 1 && data.memberName.size() <= 100 &&
+             data.committeeName is string && data.committeeName.size() >= 1 && data.committeeName.size() <= 100 &&
+             data.cycleLabel is string && data.cycleLabel.size() >= 1 && data.cycleLabel.size() <= 80 &&
+             data.amount is int && data.amount >= 1 && data.amount <= 10000000 &&
+             data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 20 &&
+             data.dateKey is string && data.dateKey.size() >= 4 && data.dateKey.size() <= 20 &&
+             data.receiptNumber is string && data.receiptNumber.size() >= 1 && data.receiptNumber.size() <= 40 &&
+             data.note is string && data.note.size() <= 160 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
     }
 
     function isValidActivityLog(data) {
@@ -156,14 +177,14 @@ service cloud.firestore {
 
         allow create: if isOwner(userId) && isValidId(committeeId) &&
                          incoming().keys().hasAll(['userId', 'name', 'monthlyAmount', 'cycleLabel', 'currency', 'createdAt', 'updatedAt']) &&
-                         incoming().keys().hasOnly(['userId', 'name', 'monthlyAmount', 'cycleLabel', 'currency', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'monthlyAmount', 'totalMonths', 'cycleLabel', 'currency', 'createdAt', 'updatedAt']) &&
                          isValidCommittee(incoming(), userId);
 
         allow update: if isOwner(userId) && isValidId(committeeId) &&
                          isValidCommittee(incoming(), userId) &&
                          incoming().userId == existing().userId &&
                          incoming().createdAt == existing().createdAt &&
-                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'monthlyAmount', 'cycleLabel', 'currency', 'updatedAt']);
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'monthlyAmount', 'totalMonths', 'cycleLabel', 'currency', 'updatedAt']);
 
         allow delete: if isOwner(userId) && isValidId(committeeId);
       }
@@ -174,7 +195,7 @@ service cloud.firestore {
 
         allow create: if isOwner(userId) && isValidId(memberId) &&
                          incoming().keys().hasAll(['userId', 'committeeId', 'name', 'phone', 'paid', 'won', 'createdAt', 'updatedAt']) &&
-                         incoming().keys().hasOnly(['userId', 'committeeId', 'name', 'phone', 'paid', 'won', 'lastReceiptId', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'committeeId', 'name', 'phone', 'paid', 'won', 'lastReceiptId', 'dailyPlan', 'dailyAmount', 'dailyPaidTotal', 'createdAt', 'updatedAt']) &&
                          isValidMember(incoming(), userId);
 
         allow update: if isOwner(userId) && isValidId(memberId) &&
@@ -182,7 +203,7 @@ service cloud.firestore {
                          incoming().userId == existing().userId &&
                          incoming().committeeId == existing().committeeId &&
                          incoming().createdAt == existing().createdAt &&
-                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'paid', 'won', 'lastReceiptId', 'updatedAt']);
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'paid', 'won', 'lastReceiptId', 'dailyPlan', 'dailyAmount', 'dailyPaidTotal', 'updatedAt']);
 
         allow delete: if isOwner(userId) && isValidId(memberId);
       }
@@ -193,7 +214,7 @@ service cloud.firestore {
 
         allow create: if isOwner(userId) && isValidId(drawId) &&
                          incoming().keys().hasAll(['userId', 'committeeId', 'roundNumber', 'memberId', 'memberName', 'committeeName', 'cycleLabel', 'poolAmount', 'currency', 'createdAt']) &&
-                         incoming().keys().hasOnly(['userId', 'committeeId', 'roundNumber', 'memberId', 'memberName', 'committeeName', 'cycleLabel', 'poolAmount', 'currency', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'committeeId', 'roundNumber', 'memberId', 'memberName', 'committeeName', 'cycleLabel', 'poolAmount', 'currency', 'receiptNumber', 'createdAt']) &&
                          isValidDraw(incoming(), userId);
 
         allow update: if false;
@@ -221,6 +242,20 @@ service cloud.firestore {
 
         allow delete: if isOwner(userId) && isValidId(receiptId);
       }
+
+      match /dailyPayments/{paymentId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(paymentId);
+        allow list: if isOwner(userId) || isAdmin();
+
+        allow create: if isOwner(userId) && isValidId(paymentId) &&
+                         incoming().keys().hasAll(['userId', 'committeeId', 'memberId', 'memberName', 'committeeName', 'cycleLabel', 'amount', 'currency', 'dateKey', 'receiptNumber', 'note', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'committeeId', 'memberId', 'memberName', 'committeeName', 'cycleLabel', 'amount', 'currency', 'dateKey', 'receiptNumber', 'note', 'createdAt']) &&
+                         isValidDailyPayment(incoming(), userId);
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(paymentId);
+      }
     }
 
     match /stores/{storeId} {
@@ -228,14 +263,14 @@ service cloud.firestore {
         isAdmin() ||
         (isSignedIn() && (
           ('claimedByUid' in existing() && existing().claimedByUid == request.auth.uid) ||
-          (request.auth.token.email_verified == true && existing().ownerEmail != '' && existing().ownerEmail == request.auth.token.email)
+          (request.auth.token.email_verified == true && request.auth.token.email is string && existing().ownerEmail != '' && existing().ownerEmail.lower() == request.auth.token.email.lower())
         ))
       );
 
       allow list: if isAdmin() || (
         isSignedIn() && (
           ('claimedByUid' in resource.data && resource.data.claimedByUid == request.auth.uid) ||
-          (request.auth.token.email_verified == true && resource.data.ownerEmail != '' && resource.data.ownerEmail == request.auth.token.email)
+          (request.auth.token.email_verified == true && request.auth.token.email is string && resource.data.ownerEmail != '' && resource.data.ownerEmail == request.auth.token.email.lower())
         )
       );
 
@@ -260,7 +295,7 @@ service cloud.firestore {
          incoming().createdAt == existing().createdAt &&
          incoming().diff(existing()).affectedKeys().hasOnly(['claimedByUid', 'claimedByEmail', 'lastActiveAt', 'updatedAt']) &&
          (
-           (existing().ownerEmail != '' && request.auth.token.email_verified == true && existing().ownerEmail == request.auth.token.email) ||
+           (existing().ownerEmail != '' && request.auth.token.email_verified == true && request.auth.token.email is string && existing().ownerEmail.lower() == request.auth.token.email.lower()) ||
            (existing().ownerEmail == '' && getAfter(/databases/$(database)/documents/storeCodes/$(existing().storeCode)).data.claimedByUid == request.auth.uid)
          )) ||
         (('claimedByUid' in existing() && existing().claimedByUid == request.auth.uid) &&

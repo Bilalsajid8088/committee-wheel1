@@ -34,6 +34,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -48,6 +49,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -56,14 +58,18 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.example.data.remote.DrawHistory
 import com.example.data.remote.Member
 import com.example.ui.CommitteeUiState
 import com.example.ui.MemberFilter
+import com.example.ui.components.MemberTermProgressStrip
 import com.example.ui.components.NewCycleDialog
+import com.example.ui.components.PostWinSummaryCard
 import com.example.ui.i18n.AppStrings
 import com.example.ui.theme.DangerRed
 import com.example.ui.theme.DangerRedSoft
 import com.example.ui.theme.EmeraldContainer
+import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.GoldContainer
 import com.example.ui.theme.InfoBlue
 import com.example.ui.theme.InfoBlueSoft
@@ -74,6 +80,7 @@ import com.example.ui.theme.SuccessGreenSoft
 import com.example.ui.theme.WarningAmber
 import com.example.ui.theme.WarningAmberSoft
 import com.example.ui.theme.WhatsAppGreen
+import com.example.ui.utils.PlatformActions
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -86,6 +93,7 @@ fun MembersScreen(
     onTogglePaid: (Member) -> Unit,
     onToggleWonManual: (Member) -> Unit,
     onOpenReceipt: (String) -> Unit,
+    onOpenPayoutReceipt: (DrawHistory) -> Unit,
     onOpenReminder: (Member) -> Unit,
     onSetFilter: (MemberFilter) -> Unit,
     onStartNewCycle: (String) -> Unit
@@ -159,6 +167,16 @@ fun MembersScreen(
             }
         }
 
+        if (state.activeWinners.isNotEmpty()) {
+            item {
+                PostWinSummaryCard(
+                    state = state,
+                    strings = strings,
+                    onFilterWinners = { onSetFilter(MemberFilter.WINNERS) }
+                )
+            }
+        }
+
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -186,7 +204,8 @@ fun MembersScreen(
                 MemberFilter.ALL to strings.filterAll,
                 MemberFilter.UNPAID to strings.filterUnpaid,
                 MemberFilter.PAID to strings.filterPaid,
-                MemberFilter.NOT_WON to strings.filterNotWon
+                MemberFilter.NOT_WON to strings.filterNotWon,
+                MemberFilter.WINNERS to "${strings.filterWinnersLedger} (${state.activeWinners.size})"
             )
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(filters) { (filter, label) ->
@@ -268,6 +287,65 @@ fun MembersScreen(
                                 )
                             }
                         }
+
+                        if (member.dailyPlan || member.dailyPaidTotal > 0L) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            val monthlyTarget = state.activeCommittee.monthlyAmount.coerceAtLeast(1L)
+                            val currency = state.activeCommittee.currency
+                            val remaining = (monthlyTarget - member.dailyPaidTotal).coerceAtLeast(0L)
+                            val progress = (member.dailyPaidTotal.toFloat() / monthlyTarget.toFloat()).coerceIn(0f, 1f)
+                            Surface(
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = "📅 ${strings.dailyProgressLabel} ${PlatformActions.formatAmount(member.dailyPaidTotal, currency)} / ${PlatformActions.formatAmount(monthlyTarget, currency)}",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = if (member.paid) {
+                                                strings.dailySyncedBadge
+                                            } else {
+                                                "${strings.dailyRemainingLabel} ${PlatformActions.formatAmount(remaining, currency)}"
+                                            },
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (member.paid) SuccessGreen else InfoBlue
+                                        )
+                                    }
+                                    LinearProgressIndicator(
+                                        progress = { progress },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(6.dp)
+                                            .clip(RoundedCornerShape(999.dp)),
+                                        color = if (member.paid) SuccessGreen else EmeraldPrimary,
+                                        trackColor = MaterialTheme.colorScheme.surface
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+                        MemberTermProgressStrip(
+                            member = member,
+                            ledger = state.ledgerFor(member),
+                            currency = state.activeCommittee.currency,
+                            strings = strings,
+                            onOpenPayoutReceipt = onOpenPayoutReceipt
+                        )
 
                         Spacer(modifier = Modifier.height(10.dp))
 

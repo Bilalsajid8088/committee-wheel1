@@ -609,7 +609,7 @@ private fun AdminUserInspector(
                         Text("🏪 ${details.user.assignedStoreName}", color = GoldSecondary, fontWeight = FontWeight.Bold)
                     }
                     Text(
-                        text = "${strings.committeesCountLabel}: ${details.committees.size} • ${strings.tabMembers}: ${details.members.size} • ${strings.tabReceipts}: ${details.receipts.size}",
+                        text = "${strings.committeesCountLabel}: ${details.committees.size} • ${strings.tabMembers}: ${details.members.size} • ${strings.tabReceipts}: ${details.receipts.size} • ${strings.tabDaily}: ${details.dailyPayments.size}",
                         style = MaterialTheme.typography.labelMedium
                     )
                 }
@@ -619,7 +619,11 @@ private fun AdminUserInspector(
         items(details.committees, key = { it.id }) { committee ->
             val commMembers = details.members.filter { it.committeeId == committee.id }
             val commReceipts = details.receipts.filter { it.committeeId == committee.id }
-            val totalMoney = commReceipts.sumOf { it.amount }
+            val commDaily = details.dailyPayments.filter { it.committeeId == committee.id }
+            val commDraws = details.draws.filter { it.committeeId == committee.id }
+            val totalMoney = commReceipts.sumOf { it.amount } + commDaily.sumOf { it.amount }
+            val totalDisbursed = commDraws.sumOf { it.poolAmount }
+            val netBalance = totalMoney - totalDisbursed
             Card(shape = RoundedCornerShape(16.dp)) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(committee.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -628,13 +632,29 @@ private fun AdminUserInspector(
                         style = MaterialTheme.typography.bodySmall
                     )
                     Text(
-                        text = "${strings.totalMoneyLabel}: ${PlatformActions.formatAmount(totalMoney, committee.currency)}",
+                        text = "${strings.grossCollectedLabel}: ${PlatformActions.formatAmount(totalMoney, committee.currency)} • ${strings.totalDisbursedMinusLabel}: -${PlatformActions.formatAmount(totalDisbursed, committee.currency)}",
                         color = EmeraldPrimary,
+                        style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold
                     )
-                    commMembers.forEach { m ->
+                    Text(
+                        text = "${strings.netBalanceLabel}: ${PlatformActions.formatSignedAmount(netBalance, committee.currency)}",
+                        color = GoldSecondary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    if (commDaily.isNotEmpty()) {
                         Text(
-                            text = "• ${m.name} ${if (m.paid) "✅" else "⏳"} ${if (m.won) "🏆" else ""}",
+                            text = "${strings.dailySectionTitle}: ${commDaily.size} (${PlatformActions.formatAmount(commDaily.sumOf { it.amount }, committee.currency)})",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = GoldSecondary
+                        )
+                    }
+                    commMembers.forEach { m ->
+                        val dailyNote = if (m.dailyPlan || m.dailyPaidTotal > 0L) {
+                            " • ${strings.tabDaily}: ${PlatformActions.formatAmount(m.dailyPaidTotal, committee.currency)}"
+                        } else ""
+                        Text(
+                            text = "• ${m.name} ${if (m.paid) "✅" else "⏳"} ${if (m.won) "🏆" else ""}$dailyNote",
                             style = MaterialTheme.typography.bodySmall
                         )
                     }

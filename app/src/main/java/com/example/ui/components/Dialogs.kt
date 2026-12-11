@@ -57,6 +57,7 @@ import com.example.data.remote.Committee
 import com.example.data.remote.FirestoreCommitteeRepository
 import com.example.data.remote.Member
 import com.example.data.remote.Receipt
+import com.example.data.remote.isPayoutReceipt
 import com.example.ui.i18n.AppStrings
 import com.example.ui.theme.OutlineStone
 import com.example.ui.theme.WhatsAppGreen
@@ -66,20 +67,40 @@ import com.example.ui.utils.PlatformActions
 fun ReminderDialog(
     member: Member,
     committee: Committee,
+    ledger: com.example.ui.MemberTermLedger?,
     strings: AppStrings,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    var message by remember(member.id, committee, strings.langCode) {
+    var message by remember(member.id, committee, ledger, strings.langCode) {
         mutableStateOf(
-            PlatformActions.buildReminderMessage(
-                memberName = member.name,
-                committeeName = committee.name,
-                cycleLabel = committee.cycleLabel,
-                amount = committee.monthlyAmount,
-                currency = committee.currency,
-                language = strings.langCode
-            )
+            if (member.dailyPlan) {
+                PlatformActions.buildDailyReminderMessage(
+                    memberName = member.name,
+                    committeeName = committee.name,
+                    cycleLabel = committee.cycleLabel,
+                    dailyAmount = member.dailyAmount,
+                    dailyPaidTotal = member.dailyPaidTotal,
+                    monthlyTarget = committee.monthlyAmount,
+                    currency = committee.currency,
+                    language = strings.langCode
+                )
+            } else {
+                PlatformActions.buildReminderMessage(
+                    memberName = member.name,
+                    committeeName = committee.name,
+                    cycleLabel = committee.cycleLabel,
+                    amount = committee.monthlyAmount,
+                    currency = committee.currency,
+                    language = strings.langCode,
+                    isWinner = member.won,
+                    totalMonths = ledger?.totalMonths ?: committee.totalMonths.coerceIn(1, 120),
+                    totalPaidAllTime = ledger?.totalPaidAllTime ?: 0L,
+                    fullTermTarget = ledger?.fullTermTarget ?: 0L,
+                    remainingTermBalance = ledger?.remainingBalance ?: 0L,
+                    monthsPaidCount = ledger?.monthsPaidCount ?: 0
+                )
+            }
         )
     }
 
@@ -203,23 +224,30 @@ fun ReceiptDialog(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
+                val isPayout = receipt.isPayoutReceipt()
+                val paperBg = if (isPayout) Color(0xFFFFFBEB) else Color(0xFFFFFDF7)
+                val paperBorder = if (isPayout) Color(0xFFD97706) else Color(0xFF059669)
+                val headerTint = if (isPayout) Color(0xFF78350F) else Color(0xFF064E3B)
+                val stampBg = if (isPayout) Color(0xFFFEF3C7) else Color(0xFFECFDF5)
+                val stampFg = if (isPayout) Color(0xFFB45309) else Color(0xFF047857)
+
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color(0xFFFFFDF7), RoundedCornerShape(16.dp))
-                        .border(1.5.dp, Color(0xFF059669), RoundedCornerShape(16.dp))
+                        .background(paperBg, RoundedCornerShape(16.dp))
+                        .border(1.5.dp, paperBorder, RoundedCornerShape(16.dp))
                         .padding(16.dp)
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = receipt.committeeName,
                             style = MaterialTheme.typography.titleLarge,
-                            color = Color(0xFF064E3B),
+                            color = headerTint,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth()
                         )
                         Text(
-                            text = strings.officialReceiptSub,
+                            text = if (isPayout) strings.officialPayoutReceiptSub else strings.officialReceiptSub,
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color(0xFF475569),
                             textAlign = TextAlign.Center,
@@ -235,18 +263,25 @@ fun ReceiptDialog(
                         ReceiptLine(strings.receiptMemberLabel, receipt.memberName)
                         ReceiptLine(strings.receiptCycleLabel, receipt.cycleLabel)
                         ReceiptLine(
-                            label = strings.receiptAmountLabel,
+                            label = if (isPayout) strings.receiptWonAmountLabel else strings.receiptAmountLabel,
                             value = PlatformActions.formatAmount(receipt.amount, receipt.currency),
                             highlight = true
                         )
+                        if (isPayout) {
+                            ReceiptLine(
+                                label = strings.payoutMinusNotePrefix,
+                                value = "-${PlatformActions.formatAmount(receipt.amount, receipt.currency)}",
+                                isWarning = true
+                            )
+                        }
                         ReceiptLine(strings.receiptStatusLabel, receipt.statusText, isSuccess = true)
 
                         Spacer(modifier = Modifier.height(14.dp))
 
                         Surface(
-                            color = Color(0xFFECFDF5),
+                            color = stampBg,
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.5.dp, Color(0xFF047857)),
+                            border = BorderStroke(1.5.dp, stampFg),
                             modifier = Modifier.align(Alignment.CenterHorizontally)
                         ) {
                             Row(
@@ -256,12 +291,12 @@ fun ReceiptDialog(
                                 Icon(
                                     Icons.Rounded.CheckCircle,
                                     contentDescription = null,
-                                    tint = Color(0xFF047857)
+                                    tint = stampFg
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = strings.receiptStampText,
-                                    color = Color(0xFF047857),
+                                    text = if (isPayout) strings.payoutReceiptStampText else strings.receiptStampText,
+                                    color = stampFg,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -339,7 +374,8 @@ private fun ReceiptLine(
     value: String,
     ltrValue: Boolean = false,
     highlight: Boolean = false,
-    isSuccess: Boolean = false
+    isSuccess: Boolean = false,
+    isWarning: Boolean = false
 ) {
     Row(
         modifier = Modifier
@@ -354,6 +390,7 @@ private fun ReceiptLine(
             color = Color(0xFF5A6860)
         )
         val valueColor = when {
+            isWarning -> Color(0xFFB91C1C)
             isSuccess -> Color(0xFF047857)
             highlight -> Color(0xFF064E3B)
             else -> Color(0xFF0F172A)
@@ -544,11 +581,12 @@ fun EditMemberDialog(
 @Composable
 fun NewCommitteeDialog(
     strings: AppStrings,
-    onCreate: (name: String, amount: Long, cycle: String, currency: String) -> Unit,
+    onCreate: (name: String, amount: Long, totalMonths: Int, cycle: String, currency: String) -> Unit,
     onDismiss: () -> Unit
 ) {
     var name by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("6000") }
+    var totalMonths by remember { mutableStateOf("12") }
     var cycle by remember { mutableStateOf(FirestoreCommitteeRepository.defaultCycleLabel(strings.langCode)) }
     var currency by remember { mutableStateOf(if (strings.langCode == "en") "PKR" else "روپے") }
 
@@ -606,6 +644,18 @@ fun NewCommitteeDialog(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 OutlinedTextField(
+                    value = totalMonths,
+                    onValueChange = { totalMonths = it.filter { ch -> ch.isDigit() } },
+                    label = { Text(strings.totalMonthsLabel) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("new_committee_months_input")
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+
+                OutlinedTextField(
                     value = cycle,
                     onValueChange = { cycle = it },
                     label = { Text(strings.cycleLabel) },
@@ -631,8 +681,9 @@ fun NewCommitteeDialog(
                     Button(
                         onClick = {
                             if (name.isNotBlank()) {
-                                val parsed = amount.toLongOrNull()?.coerceAtLeast(1L) ?: 6000L
-                                onCreate(name, parsed, cycle, currency)
+                                val parsedAmount = amount.toLongOrNull()?.coerceAtLeast(1L) ?: 6000L
+                                val parsedMonths = totalMonths.toIntOrNull()?.coerceIn(1, 120) ?: 12
+                                onCreate(name, parsedAmount, parsedMonths, cycle, currency)
                             }
                         },
                         enabled = name.isNotBlank(),

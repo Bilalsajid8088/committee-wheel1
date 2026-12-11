@@ -62,6 +62,7 @@
         "userId": { "type": "string" },
         "name": { "type": "string" },
         "monthlyAmount": { "type": "integer" },
+        "totalMonths": { "type": "integer", "description": "Total duration of the committee in months (e.g., 12 for 1 year)" },
         "cycleLabel": { "type": "string" },
         "currency": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
@@ -81,6 +82,9 @@
         "paid": { "type": "boolean" },
         "won": { "type": "boolean" },
         "lastReceiptId": { "type": "string" },
+        "dailyPlan": { "type": "boolean" },
+        "dailyAmount": { "type": "integer" },
+        "dailyPaidTotal": { "type": "integer" },
         "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
         "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
       },
@@ -100,6 +104,7 @@
         "cycleLabel": { "type": "string" },
         "poolAmount": { "type": "integer" },
         "currency": { "type": "string" },
+        "receiptNumber": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
       },
       "required": ["userId", "committeeId", "roundNumber", "memberId", "memberName", "committeeName", "cycleLabel", "poolAmount", "currency", "createdAt"]
@@ -123,6 +128,26 @@
         "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
       },
       "required": ["userId", "committeeId", "receiptNumber", "memberId", "memberName", "committeeName", "cycleLabel", "amount", "currency", "statusText", "createdAt", "updatedAt"]
+    },
+    "DailyPayment": {
+      "title": "DailyPayment",
+      "description": "Individual daily installment payment linked to a member and monthly committee.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "committeeId": { "type": "string" },
+        "memberId": { "type": "string" },
+        "memberName": { "type": "string" },
+        "committeeName": { "type": "string" },
+        "cycleLabel": { "type": "string" },
+        "amount": { "type": "integer" },
+        "currency": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "receiptNumber": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "committeeId", "memberId", "memberName", "committeeName", "cycleLabel", "amount", "currency", "dateKey", "receiptNumber", "note", "createdAt"]
     },
     "ActivityLog": {
       "title": "ActivityLog",
@@ -162,6 +187,10 @@
     "/users/{userId}/receipts/{receiptId}": {
       "schema": { "$ref": "#/entities/Receipt" },
       "description": "Payment receipts issued by the user."
+    },
+    "/users/{userId}/dailyPayments/{paymentId}": {
+      "schema": { "$ref": "#/entities/DailyPayment" },
+      "description": "Daily installment collections linked to monthly committees."
     },
     "/stores/{storeId}": {
       "schema": { "$ref": "#/entities/StoreAccount" },
